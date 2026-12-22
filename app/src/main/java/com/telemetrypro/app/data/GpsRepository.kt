@@ -51,6 +51,14 @@ class GpsRepository(private val context: Context) {
     private val _nmeaBuffer = mutableListOf<String>()
     private val maxNmeaLines = 30
 
+    // --- Vertical speed (VSI) ---
+    // Altitude deltas over a sliding ~12 s window, EMA-smoothed.
+    // GPS altitude is noisy (±10 m bursts); a long window + smoothing
+    // keeps the readout usable while still showing real climbs/descents.
+    private val altHistory = ArrayDeque<Pair<Long, Double>>() // timestamp ms → altitude m
+    private var vsiSmoothed = 0f
+    private val vsiWindowMs = 12_000L
+
     // Cold-start crash mitigation: GNSS callback (onSatelliteStatusChanged) fires
     // frequently right after start(). If we let every callback overwrite the main
     // _locationState, TrendsScreen — the heaviest screen (7 cards, 4 canvases,
@@ -258,9 +266,10 @@ class GpsRepository(private val context: Context) {
         }
 
         val speedKmh = location.speed * 3.6f // m/s → km/h
-        val latDms = decimalToDms(location.latitude, true)
-        val lngDms = decimalToDms(location.longitude, false)
+        val latDms = GeoUtils.decimalToDms(location.latitude, true)
+        val lngDms = GeoUtils.decimalToDms(location.longitude, false)
         val flightMode = detectFlightMode(speedKmh, location.altitude)
+        val vsi = computeVsi(location)
 
         _locationState.value = _locationState.value.copy(
             fixStatus = GpsFixStatus.FIXED,
@@ -274,10 +283,32 @@ class GpsRepository(private val context: Context) {
             bearing = if (location.hasBearing()) location.bearing else 0f,
             timestamp = location.time,
             speedKmh = speedKmh,
+            verticalSpeedMps = vsi,
             altitudeMeters = location.altitude,
             latitudeDms = latDms,
             longitudeDms = lngDms
         )
+    }
+
+    /** Feed the altitude window and return the smoothed vertical speed in m/s. */
+    private fun computeVsi(location: Location): Float {
+        if (!location.hasAltitude() || location.time <= 0L) return vsiSmoothed
+        synchronized(altHistory) {
+            altHistory.addLast(location.time to location.altitude)
+            // Drop entries older than the window
+            while (altHistory.size > 2 &&
+                location.time - altHistory.first().first > vsiWindowMs) {
+                altHistory.removeFirst()
+            }
+            val newest = altHistory.last()
+            val oldest = altHistory.first()
+            val dtSec = (newest.first - oldest.first) / 1000.0
+            if (altHistory.size < 2 || dtSec < 3.0) return vsiSmoothed
+            val raw = ((newest.second - oldest.second) / dtSec).toFloat()
+            if (raw.isNaN() || kotlin.math.abs(raw) > 60f) return vsiSmoothed // reject outliers
+            vsiSmoothed = vsiSmoothed * 0.6f + raw * 0.4f
+            return vsiSmoothed
+        }
     }
 
     private fun updateSatelliteData(status: GnssStatus) {
@@ -358,21 +389,5 @@ class GpsRepository(private val context: Context) {
             altitude > 8000.0 -> FlightMode.HIGH_ALTITUDE
             else -> FlightMode.NONE
         }
-    }
-
-    /** Convert decimal degrees to DMS string (e.g. 40°42'46"N) */
-    private fun decimalToDms(degrees: Double, isLat: Boolean): String {
-        val abs = kotlin.math.abs(degrees)
-        val d = abs.toInt()
-        val mTotal = (abs - d) * 60
-        val m = mTotal.toInt()
-        val s = ((mTotal - m) * 60).toInt()
-        val dir = when {
-            isLat && degrees >= 0 -> "N"
-            isLat -> "S"
-            !isLat && degrees >= 0 -> "E"
-            else -> "W"
-        }
-        return "${d}°${m}'${s}\"$dir"
     }
 }

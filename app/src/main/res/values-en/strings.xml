@@ -2,144 +2,181 @@
 <resources>
     <string name="app_name">Telemetry Pro</string>
 
-    <!-- Top App Bar -->
+    <!-- Status -->
     <string name="fix_status_fixed">3D FIX</string>
     <string name="fix_status_searching">ACQUIRING</string>
     <string name="fix_status_no_signal">NO SIGNAL</string>
-    <string name="fix_status_tracking">TRACKING</string>
-
-    <!-- Flight Mode -->
-    <string name="flight_mode_detected">⚠ FLIGHT DETECTED — High-altitude environment</string>
+    <string name="flight_mode_detected">⚠ Possible flight — high-speed, high-altitude fix</string>
+    <string name="gps_started">GPS monitoring started</string>
+    <string name="lang_changed">Language changed, restarting</string>
 
     <!-- Bottom Nav -->
-    <string name="nav_dashboard">Dashboard</string>
-    <string name="nav_skyview">Skyview</string>
-    <string name="nav_trends">Trends</string>
-    <string name="nav_records">Records</string>
+    <string name="nav_position">Position</string>
+    <string name="nav_map">Map</string>
+    <string name="nav_satellites">Satellites</string>
+    <string name="nav_tracks">Tracks</string>
     <string name="nav_settings">Settings</string>
 
-    <!-- Dashboard -->
-    <string name="dashboard_gnss_coords">GNSS COORDINATES</string>
-    <string name="dashboard_altitude">ALTITUDE</string>
-    <string name="dashboard_ground_speed">GROUND SPEED</string>
-    <string name="dashboard_sat_count">SAT COUNT</string>
-    <string name="dashboard_accuracy">ACCURACY</string>
-    <string name="dashboard_unit_m">M</string>
-    <string name="dashboard_unit_kmh">KM/H</string>
-    <string name="dashboard_unit_msl">M MSL</string>
-    <string name="dashboard_offline_mode">OFFLINE MODE</string>
+    <!-- Position screen -->
+    <string name="dashboard_gnss_coords">GNSS coordinates</string>
+    <string name="dashboard_ground_speed">Ground speed</string>
+    <string name="dashboard_altitude">Altitude</string>
+    <string name="dashboard_accuracy">Accuracy</string>
+    <string name="dashboard_sat_count">Satellites</string>
+    <string name="dashboard_unit_m">m</string>
+    <string name="trends_vsi">Vertical speed</string>
+    <string name="ttff_format">First fix %1$.1f s</string>
+    <string name="provider_gps">GPS satellite fix</string>
+    <string name="provider_network">Network fix</string>
+    <string name="provider_fused">Fused fix</string>
+    <string name="provider_none">No fix</string>
 
-    <!-- Skyview -->
-    <string name="skyview_svs_label">SVs</string>
-    <string name="skyview_inventory">SATELLITE INVENTORY</string>
-    <string name="skyview_header_sv">SV#</string>
-    <string name="skyview_header_sys">SYS</string>
-    <string name="skyview_header_el">EL</string>
-    <string name="skyview_header_az">AZ</string>
-    <string name="skyview_header_snr">SNR</string>
-    <string name="skyview_header_lock">LOCK</string>
+    <!-- Source panel -->
+    <string name="source_panel_title">Fix source</string>
+    <string name="source_assist">Assist data (A-GNSS)</string>
+    <string name="source_network">Network</string>
+    <string name="source_bearing">Heading</string>
+    <string name="state_on">On</string>
+    <string name="state_off">Off</string>
+    <string name="state_connected">Connected</string>
+    <string name="state_disconnected">Disconnected</string>
+
+    <!-- Cell info -->
+    <string name="cell_panel_title">Cell info</string>
+    <string name="cell_unavailable">Cell info unavailable</string>
+    <string name="cell_operator">Operator</string>
+    <string name="cell_network_type">Network type</string>
+    <string name="cell_roaming">Roaming</string>
+    <string name="cell_signal">Signal</string>
+    <string name="cell_id">Cell identity</string>
+    <string name="cell_refresh_hint">Tap “Cell info” to refresh</string>
+
+    <!-- World map -->
+    <string name="map_nearest_city">Nearest major city</string>
+    <string name="map_waiting_fix">Nearest city appears once we have a fix</string>
+    <string name="map_direction_of">toward %1$s</string>
+    <string name="map_pinch_hint">Pinch to zoom · drag to pan · fully offline</string>
+
+    <!-- Satellites screen -->
+    <string name="skyview_svs_count">%1$d in fix / %2$d visible</string>
+    <string name="skyview_inventory">Inventory</string>
     <string name="skyview_searching">Searching for satellites…</string>
-
-    <!-- Lock Status -->
-    <string name="lock_locked">LOCKED</string>
-    <string name="lock_syncing">SYNCING</string>
-    <string name="lock_searching">SEARCH</string>
-
-    <!-- Trends -->
-    <string name="trends_velocity_profile">VELOCITY PROFILE</string>
-    <string name="trends_altitude_trend">ALTITUDE TREND</string>
-    <string name="trends_vsi">VSI</string>
-    <string name="trends_terrain_context">TERRAIN CONTEXT</string>
-    <string name="trends_alt_label">ALT %dm</string>
-
-    <!-- NMEA Feed -->
-    <string name="nmea_raw_stream">RAW NMEA STREAM</string>
-    <string name="nmea_logging">LOGGING…</string>
-    <string name="nmea_idle">IDLE</string>
-    <string name="nmea_waiting">Waiting for NMEA data…</string>
-
-    <!-- Settings -->
-    <string name="settings_title">System Configuration</string>
-    <string name="settings_subtitle">CONTROL PANEL v1.6.1 // FULLSCREEN MAP ACTIVE</string>
-    <string name="settings_distance_unit">DISTANCE UNIT</string>
-    <string name="settings_metric_km">METRIC (km)</string>
-    <string name="settings_imperial_mi">IMPERIAL (mi)</string>
-    <string name="settings_velocity_unit">VELOCITY VECTOR</string>
-    <string name="settings_coord_system">COORDINATE REFERENCE SYSTEM</string>
-    <string name="settings_crs_dd">Decimal Degrees (DD)</string>
-    <string name="settings_crs_dms">Deg Min Sec (DMS)</string>
-    <string name="settings_crs_utm">UTM / UPS</string>
-    <string name="settings_crs_dd_example">40.7128°N, 74.0060°W</string>
-    <string name="settings_crs_dms_example">40°42\'46\"N</string>
-    <string name="settings_crs_utm_example">18T 583944 4507345</string>
-    <string name="settings_altitude_ref">ALTITUDE REFERENCE</string>
-    <string name="settings_altitude_msl">Mean Sea Level (MSL)</string>
-    <string name="settings_language">LANGUAGE</string>
-    <string name="settings_lang_chinese">中文</string>
-    <string name="settings_lang_english">English</string>
-    <string name="settings_local_storage">LOCAL STORAGE</string>
-    <string name="settings_nmea_record">NMEA Data Recording</string>
-    <string name="settings_nmea_record_subtitle">Record raw NMEA sentences when enabled</string>
-    <string name="settings_nmea_on">ON</string>
-    <string name="settings_nmea_off">OFF</string>
-    <string name="settings_export_nmea">Export NMEA Logs</string>
-    <string name="settings_export_subtitle">24.8 MB available for sync</string>
-    <string name="settings_clear_cache">Clear Local Cache</string>
-    <string name="settings_clear_cache_subtitle">Delete all offline maps</string>
-    <string name="settings_export_btn">DL</string>
-    <string name="settings_delete_btn">DEL</string>
-    <string name="settings_interface_profile">INTERFACE PROFILE</string>
-    <string name="settings_tactical_dark">Tactical Dark</string>
-    <string name="settings_luminance_desc">Luminance restricted to 15cd/m²</string>
-    <string name="settings_theme_disabled">Standard themes disabled in field mode.</string>
-    <string name="settings_privacy_title">Purely Local &amp; Offline</string>
-    <string name="settings_privacy_desc">TELEMETRY PRO transmits no personal data. All NMEA sentences, coordinate logs, and mapping caches are stored exclusively on your device.</string>
-    <string name="settings_project_url">Project URL</string>
-    <string name="settings_project_url_value">github.com/th2006464/TelemetryPro</string>
-    <string name="settings_contact_title">Contact Us</string>
-    <string name="settings_contact_wechat">WeChat: Fox_Tang</string>
-
-    <!-- Constellation -->
-    <string name="constellations_title">CONSTELLATIONS</string>
+    <string name="constellations_title">Constellations</string>
     <string name="no_data">No data</string>
-
-    <!-- SNR -->
-    <string name="snr_signal_strength">SIGNAL STRENGTH</string>
+    <string name="snr_signal_strength">Signal strength</string>
     <string name="snr_dbhz">SNR dB-Hz</string>
     <string name="snr_no_data">No satellite data</string>
 
-    <!-- GPS Permission -->
-    <!-- Map -->
-    <string name="map_world_position">World Position</string>
-    <string name="map_pinch_hint">Pinch to zoom · Drag to pan</string>
-    <string name="fullscreen_close">Close Fullscreen</string>
+    <!-- Sorting -->
+    <string name="sort_by">Sort</string>
+    <string name="sort_snr">Signal</string>
+    <string name="sort_constellation">Constellation</string>
+    <string name="sort_prn">PRN</string>
+    <string name="sort_elevation">Elevation</string>
+    <string name="sort_time">Time</string>
+    <string name="sort_distance">Distance</string>
+    <string name="sort_duration">Duration</string>
+    <string name="sort_name">Name</string>
+    <string name="sort_ascending">Ascending</string>
+    <string name="sort_descending">Descending</string>
 
-    <!-- Network Mode -->
-    <string name="network_mode">NETWORK MODE</string>
-    <string name="network_mode_online">Online</string>
-    <string name="network_mode_offline">Offline</string>
-    <string name="network_mode_online_desc">Enable network-assisted positioning</string>
-    <string name="network_mode_offline_desc">Pure GPS only, no network dependency</string>
-    <string name="network_mode_changed">Network mode changed, restart GPS to apply</string>
-    <string name="network_status_online">ONLINE</string>
-    <string name="network_status_offline">OFFLINE</string>
-
-    <string name="gps_started">GPS monitoring started</string>
-    <string name="lang_changed">Language changed, restart to apply</string>
+    <!-- Units -->
+    <string name="unit_kmh">km/h</string>
+    <string name="unit_mph">mph</string>
+    <string name="unit_knots">kn</string>
+    <string name="unit_m">m</string>
+    <string name="unit_ft">ft</string>
+    <string name="unit_ms">m/s</string>
+    <string name="unit_fts">ft/s</string>
+    <string name="unit_km">km</string>
+    <string name="unit_mi">mi</string>
 
     <!-- Recording -->
-    <string name="recording_title">TRACK RECORDING</string>
-    <string name="recording_start">▶ START</string>
-    <string name="recording_stop">■ STOP</string>
-    <string name="recording_recording">● RECORDING</string>
-    <string name="recording_name_hint">Enter session name…</string>
-    <string name="recording_default_name">Track #%d</string>
-    <string name="recording_label">Recording</string>
-    <string name="recording_history">SESSION HISTORY</string>
-    <string name="recording_empty">No sessions yet. Start tracking above.</string>
-    <string name="recording_col_time">Time</string>
-    <string name="recording_col_lat">Lat</string>
-    <string name="recording_col_lng">Lng</string>
-    <string name="recording_col_alt">Alt</string>
-    <string name="recording_col_spd">Spd</string>
+    <string name="recording_start">Start</string>
+    <string name="recording_stop">Stop &amp; save</string>
+    <string name="recording_recording">Recording</string>
+    <string name="recording_name_hint">Track name (optional)</string>
+    <string name="recording_default_name">Track #%1$d</string>
+    <string name="recording_history">History · %1$d</string>
+    <string name="recording_empty">No tracks yet — start recording above</string>
+    <string name="track_unnamed">Untitled track</string>
+    <string name="waypoint_mark">＋ Waypoint</string>
+    <string name="waypoint_dialog_title">Mark waypoint</string>
+    <string name="waypoint_name_hint">Waypoint name (optional)</string>
+    <string name="waypoint_position">%1$.5f, %2$.5f</string>
+    <string name="action_mark">Mark</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_confirm">Confirm</string>
+    <string name="action_delete">Delete</string>
+    <string name="action_save">Save</string>
+    <string name="delete_track_title">Delete track</string>
+    <string name="delete_track_message">Delete “%1$s”? The track and its waypoints will be removed. This cannot be undone.</string>
+    <string name="rename_track_title">Rename track</string>
+
+    <!-- Backtrack -->
+    <string name="backtrack_active">Backtracking</string>
+    <string name="backtrack_active_badge">● Backtracking</string>
+    <string name="backtrack_badge">Backtrack</string>
+    <string name="backtrack_of">Backtracking · %1$s</string>
+    <string name="backtrack_source_fallback">source (deleted)</string>
+    <string name="backtrack_name_format">Backtrack · %1$s</string>
+    <string name="backtrack_forward">Forward</string>
+    <string name="backtrack_reverse">Reverse</string>
+    <string name="backtrack_mode_forward">Follows the recorded direction, starting at the track start</string>
+    <string name="backtrack_mode_reverse">Against the recorded direction, starting at the track end</string>
+    <string name="backtrack_stop_save">Finish &amp; save</string>
+    <string name="backtrack_walked">Walked</string>
+    <string name="backtrack_remaining">Remaining</string>
+    <string name="backtrack_next_wp">Next waypoint</string>
+    <string name="backtrack_off_path">⚠ Off track by ~%1$d m</string>
+    <string name="backtrack_confirm_title">Start backtracking</string>
+    <string name="backtrack_confirm_track">%1$s</string>
+    <string name="backtrack_gap">%1$d m from the departure end</string>
+    <string name="backtrack_gap_warning">That’s far — consider moving near the track end first</string>
+    <string name="backtrack_no_fix">No fix yet — distance to track unknown</string>
+
+    <!-- NMEA -->
+    <string name="nmea_raw_stream">NMEA raw stream</string>
+    <string name="nmea_logging">Logging…</string>
+    <string name="nmea_idle">Idle</string>
+    <string name="nmea_waiting">Waiting for NMEA data…</string>
+
+    <!-- Directions (8-wind rose) -->
+    <string-array name="directions_8">
+        <item>N</item>
+        <item>NE</item>
+        <item>E</item>
+        <item>SE</item>
+        <item>S</item>
+        <item>SW</item>
+        <item>W</item>
+        <item>NW</item>
+    </string-array>
+
+    <!-- Settings -->
+    <string name="settings_section_units">Units</string>
+    <string name="settings_section_display">Display</string>
+    <string name="settings_section_network">Network</string>
+    <string name="settings_section_about">About</string>
+    <string name="settings_speed_unit">Speed unit</string>
+    <string name="settings_altitude_unit">Altitude unit</string>
+    <string name="settings_distance_unit">Distance unit</string>
+    <string name="settings_coord_system">Coordinate format</string>
+    <string name="settings_crs_dd">Decimal (DD)</string>
+    <string name="settings_crs_dms">Degrees (DMS)</string>
+    <string name="settings_nmea_record">NMEA logging</string>
+    <string name="settings_nmea_record_subtitle">Toggles automatically with track recording</string>
+    <string name="network_mode">Network-assisted fix</string>
+    <string name="network_mode_online_desc">Allow network positioning and assistance data</string>
+    <string name="network_mode_offline_desc">Pure GNSS, no network dependency</string>
+    <string name="settings_language">Language</string>
+    <string name="settings_lang_chinese">中文</string>
+    <string name="settings_lang_english">English</string>
+    <string name="settings_version">Version</string>
+    <string name="settings_build_date">Build date</string>
+    <string name="settings_project_url">Project</string>
+    <string name="settings_project_url_value">github.com/th2006464/TelemetryPro</string>
+    <string name="settings_privacy_title">Privacy</string>
+    <string name="settings_privacy_desc">Telemetry Pro never transmits personal data; all coordinates, tracks and NMEA data stay on this device.</string>
+    <string name="settings_privacy_note">Foreground location only — no background location permission. Tracks live in local files and are removed when the app is uninstalled.</string>
 </resources>

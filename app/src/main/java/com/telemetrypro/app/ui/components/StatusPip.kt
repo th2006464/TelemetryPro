@@ -1,21 +1,24 @@
 package com.telemetrypro.app.ui.components
 
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.animation.core.*
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.scale
-import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.unit.dp
-import com.telemetrypro.app.ui.theme.PrimaryFixedDim
-import com.telemetrypro.app.ui.theme.Secondary
-import com.telemetrypro.app.ui.theme.WarningAmber
-import com.telemetrypro.app.ui.theme.MutedGray
+import com.telemetrypro.app.ui.theme.FixGreen
+import com.telemetrypro.app.ui.theme.TextTertiary
+import com.telemetrypro.app.ui.theme.WarnAmber
 
 /**
- * LED-style status indicator pip with breathing pulse animation.
+ * LED-style status dot. Only the ACTIVE state breathes —
+ * motion carries meaning (a live fix), and elsewhere the UI stays still.
  */
 @Composable
 fun StatusPip(
@@ -23,45 +26,26 @@ fun StatusPip(
     size: Int = 8,
     modifier: Modifier = Modifier
 ) {
-    val density = LocalDensity.current
     val color = when (status) {
-        PipStatus.ACTIVE -> Secondary
-        PipStatus.WARNING -> WarningAmber
-        PipStatus.INACTIVE -> MutedGray
+        PipStatus.ACTIVE -> FixGreen
+        PipStatus.WARNING -> WarnAmber
+        PipStatus.INACTIVE -> TextTertiary
     }
 
-    val infiniteTransition = rememberInfiniteTransition()
-    val scale by infiniteTransition.animateFloat(
+    val breathing = rememberInfiniteTransition(label = "pip")
+    val alpha by breathing.animateFloat(
         initialValue = 1f,
-        targetValue = if (status == PipStatus.ACTIVE) 1.2f else 1f,
+        targetValue = if (status == PipStatus.ACTIVE) 0.45f else 1f,
         animationSpec = infiniteRepeatable(
-            animation = tween(1000),
+            animation = tween(1400),
             repeatMode = RepeatMode.Reverse
-        )
-    )
-    val alpha by infiniteTransition.animateFloat(
-        initialValue = 1f,
-        targetValue = if (status == PipStatus.ACTIVE) 0.5f else 1f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(1000),
-            repeatMode = RepeatMode.Reverse
-        )
+        ),
+        label = "pipAlpha"
     )
 
-    Canvas(
-        modifier = modifier
-            .size(size.dp)
-            .scale(if (status == PipStatus.ACTIVE) scale else 1f)
-    ) {
-        // Glow shadow circle
-        drawCircle(
-            color = color.copy(alpha = alpha * 0.3f),
-            radius = size.toFloat() + 4f
-        )
-        // Core circle
-        drawCircle(
-            color = color.copy(alpha = alpha),
-        )
+    Canvas(modifier = modifier.size(size.dp).alpha(alpha)) {
+        drawCircle(color = color.copy(alpha = 0.25f), radius = size.toFloat() + 3f)
+        drawCircle(color = color)
     }
 }
 

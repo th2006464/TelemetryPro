@@ -1006,6 +1006,32 @@ UI Screens
 
 
 
+#### v1.11.0 (2026-12-23)
+
+- **全面重构**: UI 按 Apple HIG 视觉规范重设计 — 深空仪器主题（分层表面 + 单一琥珀强调色 + 等宽字体数据），信息架构重组为 位置 / 地图 / 卫星 / 轨迹 / 设置 五页
+- **离线世界地图（飞行模式）**: 209 个分级城市（中英双语）、最近大城市卡片（距离 + 八方位 + 虚线连线）、经纬网格、录制轨迹叠加 — 飞机上即可知道自己在哪个城市附近，完全离线
+- **真实单位系统**: 速度（km/h / mph / kn）、高度（m / ft）、距离（km / mi）持久化并全局生效；垂直速度跟随高度单位（m/s / ft/s）
+- **真实垂直速度**: 由高度差滑动窗口（12s）+ EMA 平滑计算，替代硬编码占位值
+- **排序完善**: 卫星清单支持 信号/星座/编号/仰角 × 升降序；历史轨迹支持 时间/距离/时长/名称 排序，均持久化
+- **轨迹存储 v2**: JSON 文件存储（原子写入、后台加载合并），名称不再受 CSV 限制；旧 SharedPreferences 自动迁移并保留备份
+- **回溯增强**: 开始前确认（含与轨迹端点距离提示与偏航警告）、已走/剩余/下一航点统计、偏航红圈
+- **删除确认**: 轨迹删除与回溯启动均加入确认对话框
+- **隐私收紧**: 移除 ACCESS_BACKGROUND_LOCATION 权限（仅前台定位）
+- **诚实化清理**: 移除假数据趋势页（真实诊断折叠进位置页"定位来源"）、死按钮（导出/清缓存）与假单位选择器
+
+#### v1.11.0 (2026-12-23)
+
+- **Full overhaul**: UI redesigned against Apple HIG lenses — deep-space instrument theme (layered surfaces, single amber accent, monospace data); IA reorganized into Position / Map / Satellites / Tracks / Settings
+- **Offline world map (flight mode)**: 209 tiered cities (bilingual), nearest-major-city card (distance + 8-wind bearing + dashed tie-line), graticule, live track overlay — works entirely offline at 10,000 m
+- **Real unit system**: speed (km/h / mph / kn), altitude (m / ft), distance (km / mi) persisted and applied app-wide; vertical speed follows the altitude unit (m/s / ft/s)
+- **Real vertical speed**: computed from a 12 s sliding window of altitude deltas with EMA smoothing — replaces the hardcoded placeholder
+- **Sorting done right**: satellites sortable by signal / constellation / PRN / elevation × asc/desc; track history by time / distance / duration / name — all persisted
+- **Track storage v2**: JSON file store (atomic writes, background load + merge); names are no longer CSV-constrained; legacy SharedPreferences auto-migrated and kept as backup
+- **Backtrack upgrades**: confirmation dialog with distance-to-end hint and mismatch warning, walked/remaining/next-waypoint stats, off-path ring
+- **Delete confirmations**: track deletion and backtrack start now confirm first
+- **Privacy tightened**: ACCESS_BACKGROUND_LOCATION removed (foreground-only)
+- **Honesty pass**: fake-data trends page removed (real diagnostics folded into Position → “Fix source”), dead buttons and fake unit pickers removed
+
 #### v1.8.3 (2026-06-25)
 
 - **GNSS 坐标格式统一**: 经纬度现在使用相同字号（TelemetryMd 18sp）、相同颜色（PrimaryFixedDim 黄色）、单位（°N/°E）统一为 LabelCaps 灰色并显示在数字右侧同行

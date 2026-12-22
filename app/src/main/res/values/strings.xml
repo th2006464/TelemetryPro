@@ -2,145 +2,181 @@
 <resources>
     <string name="app_name">Telemetry Pro</string>
 
-    <!-- Top App Bar -->
-    <string name="fix_status_fixed">3D FIX</string>
-    <string name="fix_status_searching">搜索中</string>
+    <!-- Status -->
+    <string name="fix_status_fixed">3D 定位</string>
+    <string name="fix_status_searching">搜索卫星中</string>
     <string name="fix_status_no_signal">无信号</string>
-    <string name="fix_status_tracking">追踪中</string>
-
-    <!-- Flight Mode -->
-    <string name="flight_mode_detected">⚠ 疑似飞行中 — 高空定位环境</string>
+    <string name="flight_mode_detected">⚠ 疑似飞行中 — 高空高速定位环境</string>
+    <string name="gps_started">GPS 监控已启动</string>
+    <string name="lang_changed">语言已切换，正在重启界面</string>
 
     <!-- Bottom Nav -->
-    <string name="nav_dashboard">仪表盘</string>
-    <string name="nav_skyview">卫星天图</string>
-    <string name="nav_trends">趋势</string>
-    <string name="nav_records">记录</string>
+    <string name="nav_position">位置</string>
+    <string name="nav_map">地图</string>
+    <string name="nav_satellites">卫星</string>
+    <string name="nav_tracks">轨迹</string>
     <string name="nav_settings">设置</string>
 
-    <!-- Dashboard -->
+    <!-- Position screen -->
     <string name="dashboard_gnss_coords">GNSS 坐标</string>
-    <string name="dashboard_altitude">气压高度</string>
     <string name="dashboard_ground_speed">地面速度</string>
-    <string name="dashboard_sat_count">卫星数</string>
+    <string name="dashboard_altitude">高度</string>
     <string name="dashboard_accuracy">定位精度</string>
+    <string name="dashboard_sat_count">卫星</string>
     <string name="dashboard_unit_m">米</string>
-    <string name="dashboard_unit_kmh">公里/时</string>
-    <string name="dashboard_unit_msl">M 海拔</string>
-    <string name="dashboard_offline_mode">离线模式</string>
-
-    <!-- Skyview -->
-    <string name="skyview_svs_label">SVs</string>
-    <string name="skyview_inventory">卫星清单</string>
-    <string name="skyview_header_sv">编号</string>
-    <string name="skyview_header_sys">星座</string>
-    <string name="skyview_header_el">仰角</string>
-    <string name="skyview_header_az">方位</string>
-    <string name="skyview_header_snr">SNR</string>
-    <string name="skyview_header_lock">锁定</string>
-    <string name="skyview_searching">正在搜索卫星…</string>
-
-    <!-- Lock Status -->
-    <string name="lock_locked">已锁定</string>
-    <string name="lock_syncing">同步中</string>
-    <string name="lock_searching">搜索中</string>
-
-    <!-- Trends -->
-    <string name="trends_velocity_profile">速度曲线</string>
-    <string name="trends_altitude_trend">高度趋势</string>
     <string name="trends_vsi">垂直速度</string>
-    <string name="trends_terrain_context">地形背景</string>
-    <string name="trends_alt_label">海拔 %dm</string>
+    <string name="ttff_format">首次定位 %1$.1f 秒</string>
+    <string name="provider_gps">GPS 卫星定位</string>
+    <string name="provider_network">网络定位</string>
+    <string name="provider_fused">融合定位</string>
+    <string name="provider_none">未定位</string>
 
-    <!-- NMEA Feed -->
+    <!-- Source panel -->
+    <string name="source_panel_title">定位来源</string>
+    <string name="source_assist">辅助数据 (A-GNSS)</string>
+    <string name="source_network">网络连接</string>
+    <string name="source_bearing">航向方位</string>
+    <string name="state_on">开启</string>
+    <string name="state_off">关闭</string>
+    <string name="state_connected">已连接</string>
+    <string name="state_disconnected">未连接</string>
+
+    <!-- Cell info -->
+    <string name="cell_panel_title">基站信息</string>
+    <string name="cell_unavailable">基站信息不可用</string>
+    <string name="cell_operator">运营商</string>
+    <string name="cell_network_type">网络类型</string>
+    <string name="cell_roaming">漫游中</string>
+    <string name="cell_signal">信号强度</string>
+    <string name="cell_id">小区标识</string>
+    <string name="cell_refresh_hint">点击「基站信息」刷新</string>
+
+    <!-- World map -->
+    <string name="map_nearest_city">最近大城市</string>
+    <string name="map_waiting_fix">等待卫星定位后显示最近城市</string>
+    <string name="map_direction_of">%1$s方向</string>
+    <string name="map_pinch_hint">双指缩放 · 拖动平移 · 完全离线</string>
+
+    <!-- Satellites screen -->
+    <string name="skyview_svs_count">参与 %1$d / 可见 %2$d</string>
+    <string name="skyview_inventory">卫星清单</string>
+    <string name="skyview_searching">正在搜索卫星…</string>
+    <string name="constellations_title">星座系统</string>
+    <string name="no_data">无数据</string>
+    <string name="snr_signal_strength">信号强度</string>
+    <string name="snr_dbhz">SNR dB-Hz</string>
+    <string name="snr_no_data">无卫星数据</string>
+
+    <!-- Sorting -->
+    <string name="sort_by">排序</string>
+    <string name="sort_snr">信号强度</string>
+    <string name="sort_constellation">星座</string>
+    <string name="sort_prn">编号</string>
+    <string name="sort_elevation">仰角</string>
+    <string name="sort_time">时间</string>
+    <string name="sort_distance">距离</string>
+    <string name="sort_duration">时长</string>
+    <string name="sort_name">名称</string>
+    <string name="sort_ascending">升序</string>
+    <string name="sort_descending">降序</string>
+
+    <!-- Units -->
+    <string name="unit_kmh">km/h</string>
+    <string name="unit_mph">mph</string>
+    <string name="unit_knots">kn</string>
+    <string name="unit_m">m</string>
+    <string name="unit_ft">ft</string>
+    <string name="unit_ms">m/s</string>
+    <string name="unit_fts">ft/s</string>
+    <string name="unit_km">km</string>
+    <string name="unit_mi">mi</string>
+
+    <!-- Recording -->
+    <string name="recording_start">开始记录</string>
+    <string name="recording_stop">停止并保存</string>
+    <string name="recording_recording">记录中</string>
+    <string name="recording_name_hint">输入记录名称（可选）</string>
+    <string name="recording_default_name">记录 #%1$d</string>
+    <string name="recording_history">历史轨迹 · %1$d 条</string>
+    <string name="recording_empty">暂无轨迹，点击上方开始记录</string>
+    <string name="track_unnamed">未命名轨迹</string>
+    <string name="waypoint_mark">＋ 航点</string>
+    <string name="waypoint_dialog_title">标记航点</string>
+    <string name="waypoint_name_hint">航点名称（可选）</string>
+    <string name="waypoint_position">%1$.5f, %2$.5f</string>
+    <string name="action_mark">标记</string>
+    <string name="action_cancel">取消</string>
+    <string name="action_confirm">确认</string>
+    <string name="action_delete">删除</string>
+    <string name="action_save">保存</string>
+    <string name="delete_track_title">删除轨迹</string>
+    <string name="delete_track_message">删除「%1$s」？轨迹与航点将一并删除，此操作不可撤销。</string>
+    <string name="rename_track_title">重命名轨迹</string>
+
+    <!-- Backtrack -->
+    <string name="backtrack_active">回溯中</string>
+    <string name="backtrack_active_badge">● 回溯中</string>
+    <string name="backtrack_badge">回溯</string>
+    <string name="backtrack_of">回溯 · %1$s</string>
+    <string name="backtrack_source_fallback">原轨迹（已删除）</string>
+    <string name="backtrack_name_format">回溯 · %1$s</string>
+    <string name="backtrack_forward">正向回溯</string>
+    <string name="backtrack_reverse">反向回溯</string>
+    <string name="backtrack_mode_forward">沿记录方向，从轨迹起点出发</string>
+    <string name="backtrack_mode_reverse">逆记录方向，从轨迹终点出发</string>
+    <string name="backtrack_stop_save">结束回溯并保存</string>
+    <string name="backtrack_walked">已走</string>
+    <string name="backtrack_remaining">剩余</string>
+    <string name="backtrack_next_wp">下一航点</string>
+    <string name="backtrack_off_path">⚠ 偏离轨迹约 %1$d m</string>
+    <string name="backtrack_confirm_title">开始回溯</string>
+    <string name="backtrack_confirm_track">%1$s</string>
+    <string name="backtrack_gap">当前位置与出发端相距 %1$d m</string>
+    <string name="backtrack_gap_warning">距离较远，建议先到达轨迹端点附近再开始</string>
+    <string name="backtrack_no_fix">尚未定位，无法评估与轨迹的距离</string>
+
+    <!-- NMEA -->
     <string name="nmea_raw_stream">NMEA 原始数据流</string>
     <string name="nmea_logging">记录中…</string>
     <string name="nmea_idle">空闲</string>
     <string name="nmea_waiting">等待 NMEA 数据…</string>
 
+    <!-- Directions (8-wind rose) -->
+    <string-array name="directions_8">
+        <item>北</item>
+        <item>东北</item>
+        <item>东</item>
+        <item>东南</item>
+        <item>南</item>
+        <item>西南</item>
+        <item>西</item>
+        <item>西北</item>
+    </string-array>
+
     <!-- Settings -->
-    <string name="settings_title">系统配置</string>
-    <string name="settings_subtitle">控制面板 v1.6.1 // 全屏地图已上线</string>
+    <string name="settings_section_units">单位</string>
+    <string name="settings_section_display">显示</string>
+    <string name="settings_section_network">网络</string>
+    <string name="settings_section_about">关于</string>
+    <string name="settings_speed_unit">速度单位</string>
+    <string name="settings_altitude_unit">高度单位</string>
     <string name="settings_distance_unit">距离单位</string>
-    <string name="settings_metric_km">KM</string>
-    <string name="settings_imperial_mi">MI</string>
-    <string name="settings_velocity_unit">速度单位</string>
-    <string name="settings_coord_system">坐标参考系</string>
-    <string name="settings_crs_dd">十进制度 (DD)</string>
+    <string name="settings_coord_system">坐标格式</string>
+    <string name="settings_crs_dd">十进制 (DD)</string>
     <string name="settings_crs_dms">度分秒 (DMS)</string>
-    <string name="settings_crs_utm">UTM / UPS</string>
-    <string name="settings_crs_dd_example">40.7128°N, 74.0060°W</string>
-    <string name="settings_crs_dms_example">40°42\'46\"N</string>
-    <string name="settings_crs_utm_example">18T 583944 4507345</string>
-    <string name="settings_altitude_ref">高度基准</string>
-    <string name="settings_altitude_msl">MSL 海拔</string>
+    <string name="settings_nmea_record">NMEA 数据记录</string>
+    <string name="settings_nmea_record_subtitle">随轨迹记录自动开启/关闭</string>
+    <string name="network_mode">网络辅助定位</string>
+    <string name="network_mode_online_desc">允许使用网络定位与辅助数据</string>
+    <string name="network_mode_offline_desc">纯 GNSS 定位，无任何网络依赖</string>
     <string name="settings_language">界面语言</string>
     <string name="settings_lang_chinese">中文</string>
     <string name="settings_lang_english">English</string>
-    <string name="settings_local_storage">本地存储</string>
-    <string name="settings_nmea_record">NMEA 数据记录</string>
-    <string name="settings_nmea_record_subtitle">开启后将记录原始 NMEA 数据流</string>
-    <string name="settings_nmea_on">已开启</string>
-    <string name="settings_nmea_off">已关闭</string>
-    <string name="settings_export_nmea">导出 NMEA 日志</string>
-    <string name="settings_export_subtitle">24.8 MB 可用于同步</string>
-    <string name="settings_clear_cache">清除本地缓存</string>
-    <string name="settings_clear_cache_subtitle">删除所有离线地图数据</string>
-    <string name="settings_export_btn">导出</string>
-    <string name="settings_delete_btn">删除</string>
-    <string name="settings_interface_profile">界面配置</string>
-    <string name="settings_tactical_dark">战术暗色</string>
-    <string name="settings_luminance_desc">亮度限制为 15cd/m²</string>
-    <string name="settings_theme_disabled">野外模式下禁用标准主题。</string>
-    <string name="settings_privacy_title">纯本地 &amp; 离线</string>
-    <string name="settings_privacy_desc">TELEMETRY PRO 不会传输任何个人数据。所有 NMEA 语句、坐标日志和地图缓存均仅存储在您的设备上。</string>
+    <string name="settings_version">版本</string>
+    <string name="settings_build_date">构建日期</string>
     <string name="settings_project_url">项目地址</string>
     <string name="settings_project_url_value">github.com/th2006464/TelemetryPro</string>
-    <string name="settings_contact_title">联系我们</string>
-    <string name="settings_contact_wechat">微信：Fox_Tang</string>
-
-    <!-- GPS Permission -->
-    <!-- Constellation -->
-    <string name="constellations_title">星座系统</string>
-    <string name="no_data">无数据</string>
-
-    <!-- SNR -->
-    <string name="snr_signal_strength">信号强度</string>
-    <string name="snr_dbhz">SNR dB-Hz</string>
-    <string name="snr_no_data">无卫星数据</string>
-
-    <!-- GPS Permission -->
-    <!-- Map -->
-    <string name="map_world_position">世界定位</string>
-    <string name="map_pinch_hint">双指缩放 · 拖动平移</string>
-    <string name="fullscreen_close">关闭全屏</string>
-
-    <!-- Network Mode -->
-    <string name="network_mode">网络模式</string>
-    <string name="network_mode_online">在线模式</string>
-    <string name="network_mode_offline">离线模式</string>
-    <string name="network_mode_online_desc">启用网络辅助定位</string>
-    <string name="network_mode_offline_desc">纯 GPS 定位，无网络依赖</string>
-    <string name="network_mode_changed">网络模式已切换，重新启动 GPS 后生效</string>
-    <string name="network_status_online">在线</string>
-    <string name="network_status_offline">离线</string>
-
-    <string name="gps_started">GPS 监控已启动</string>
-    <string name="lang_changed">语言已切换，请重启应用</string>
-
-    <!-- Recording -->
-    <string name="recording_title">轨迹记录</string>
-    <string name="recording_start">▶ 开始</string>
-    <string name="recording_stop">■ 停止</string>
-    <string name="recording_recording">● 记录中</string>
-    <string name="recording_name_hint">输入记录名称…</string>
-    <string name="recording_default_name">记录 #%d</string>
-    <string name="recording_label">记录中</string>
-    <string name="recording_history">历史记录</string>
-    <string name="recording_empty">暂无记录，点击上方开始记录</string>
-    <string name="recording_col_time">时间</string>
-    <string name="recording_col_lat">纬度</string>
-    <string name="recording_col_lng">经度</string>
-    <string name="recording_col_alt">高度</string>
-    <string name="recording_col_spd">速度</string>
+    <string name="settings_privacy_title">隐私</string>
+    <string name="settings_privacy_desc">Telemetry Pro 不传输任何个人数据；所有坐标、轨迹与 NMEA 数据仅保存在本机。</string>
+    <string name="settings_privacy_note">仅使用前台定位权限，不申请后台定位。轨迹以本地文件保存，卸载应用即随之删除。</string>
 </resources>

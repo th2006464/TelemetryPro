@@ -229,8 +229,9 @@ object WorldMapGrid {
         "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
         )
 
+    // java.util.Base64 (not android.util) so JVM unit tests can decode too; minSdk 26 supports it.
     private val bitmap: ByteArray by lazy {
-        android.util.Base64.decode(encoded, android.util.Base64.DEFAULT)
+        java.util.Base64.getMimeDecoder().decode(encoded)
     }
 
     fun isLand(x: Int, y: Int): Boolean {

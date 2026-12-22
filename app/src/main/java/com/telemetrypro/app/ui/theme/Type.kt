@@ -2,88 +2,54 @@ package com.telemetrypro.app.ui.theme
 
 import androidx.compose.material3.Typography
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
-import com.telemetrypro.app.R
 
 // ============================================================
-// Astra Precision Type System — 7-Level Hierarchy
-// 2 Typefaces: Inter (labels/body) + JetBrains Mono (data/code)
+// Telemetry Pro v1.11 — Type System
+//
+// Two voices only:
+//   Sans (system default) for chrome: titles, labels, body.
+//   Monospace for anything that is a measurement.
+// Scale follows the mobile instrument rhythm
+// (11 / 12 / 13 / 15 / 17 / 22 / 30 / 40sp).
 // ============================================================
 
-// Embedded font families
-val InterFamily = FontFamily.Default // Fallback to system — Inter is available on Android
-val JetBrainsMonoFamily = FontFamily.Monospace // Fallback to system monospace
+val Sans = FontFamily.Default
+val Mono = FontFamily.Monospace
 
-// --- Named Type Classes ---
+// --- Data (monospace measurements) ---
+val DataDisplay = TextStyle(fontFamily = Mono, fontSize = 40.sp, lineHeight = 44.sp, fontWeight = FontWeight.Bold, letterSpacing = (-0.5).sp)
+val DataLg = TextStyle(fontFamily = Mono, fontSize = 30.sp, lineHeight = 34.sp, fontWeight = FontWeight.SemiBold)
+val DataMd = TextStyle(fontFamily = Mono, fontSize = 22.sp, lineHeight = 26.sp, fontWeight = FontWeight.Medium)
+val DataSm = TextStyle(fontFamily = Mono, fontSize = 16.sp, lineHeight = 20.sp, fontWeight = FontWeight.Medium)
+val DataXs = TextStyle(fontFamily = Mono, fontSize = 13.sp, lineHeight = 16.sp, fontWeight = FontWeight.Normal)
 
-/** display-data: 48sp / 56sp line / -2% tracking / 700 weight — JetBrains Mono */
-val DisplayData = TextStyle(
-    fontFamily = JetBrainsMonoFamily,
-    fontSize = 48.sp,
-    lineHeight = 56.sp,
-    letterSpacing = (-0.02).sp,
-    fontWeight = FontWeight.Bold
-)
+// --- Chrome (sans) ---
+val HeadlineSm = TextStyle(fontFamily = Sans, fontSize = 24.sp, lineHeight = 30.sp, fontWeight = FontWeight.SemiBold)
+val TitleMd = TextStyle(fontFamily = Sans, fontSize = 17.sp, lineHeight = 22.sp, fontWeight = FontWeight.SemiBold)
+val BodyMd = TextStyle(fontFamily = Sans, fontSize = 15.sp, lineHeight = 22.sp, fontWeight = FontWeight.Normal)
+val BodySm = TextStyle(fontFamily = Sans, fontSize = 13.sp, lineHeight = 18.sp, fontWeight = FontWeight.Normal)
+val Caption = TextStyle(fontFamily = Sans, fontSize = 12.sp, lineHeight = 16.sp, fontWeight = FontWeight.Normal)
+val Micro = TextStyle(fontFamily = Sans, fontSize = 11.sp, lineHeight = 13.sp, fontWeight = FontWeight.Normal)
 
-/** headline-lg-desktop: 32sp / 40sp line / 600 weight — Inter */
-val HeadlineLgDesktop = TextStyle(
-    fontFamily = InterFamily,
-    fontSize = 32.sp,
-    lineHeight = 40.sp,
-    fontWeight = FontWeight.SemiBold
-)
+/** Section eyebrow — used sparingly above card groups. */
+val Eyebrow = TextStyle(fontFamily = Sans, fontSize = 11.sp, lineHeight = 12.sp, fontWeight = FontWeight.Medium, letterSpacing = 1.2.sp)
 
-/** headline-lg-mobile: 24sp / 32sp line / 600 weight — Inter */
-val HeadlineLgMobile = TextStyle(
-    fontFamily = InterFamily,
-    fontSize = 24.sp,
-    lineHeight = 32.sp,
-    fontWeight = FontWeight.SemiBold
-)
-
-/** telemetry-md: 18sp / 24sp line / 500 weight — JetBrains Mono */
-val TelemetryMd = TextStyle(
-    fontFamily = JetBrainsMonoFamily,
-    fontSize = 18.sp,
-    lineHeight = 24.sp,
-    fontWeight = FontWeight.Medium
-)
-
-/** body-md: 16sp / 24sp line / 400 weight — Inter */
-val BodyMd = TextStyle(
-    fontFamily = InterFamily,
-    fontSize = 16.sp,
-    lineHeight = 24.sp,
-    fontWeight = FontWeight.Normal
-)
-
-/** label-caps: 12sp / 16sp line / 8% letter-spacing / 700 weight — Inter */
-val LabelCaps = TextStyle(
-    fontFamily = InterFamily,
-    fontSize = 12.sp,
-    lineHeight = 16.sp,
-    letterSpacing = 0.96.sp, // 0.08em = 0.96sp at 12sp
-    fontWeight = FontWeight.Bold
-)
-
-/** code-sm: 12sp / 16sp line / 400 weight — JetBrains Mono */
-val CodeSm = TextStyle(
-    fontFamily = JetBrainsMonoFamily,
-    fontSize = 12.sp,
-    lineHeight = 16.sp,
-    fontWeight = FontWeight.Normal
-)
-
-// --- Material 3 Typography bridge ---
-val AstraTypography = Typography(
-    displayLarge = DisplayData,
-    headlineLarge = HeadlineLgDesktop,
-    headlineMedium = HeadlineLgMobile,
-    titleMedium = TelemetryMd,
+// --- Material 3 bridge ---
+val TelemetryTypography = Typography(
+    displayLarge = DataDisplay,
+    displayMedium = DataLg,
+    displaySmall = DataMd,
+    headlineMedium = HeadlineSm,
+    headlineSmall = TitleMd,
+    titleMedium = TitleMd,
+    titleSmall = BodySm,
     bodyLarge = BodyMd,
-    labelSmall = CodeSm,
-    labelMedium = LabelCaps,
+    bodyMedium = BodySm,
+    bodySmall = Caption,
+    labelLarge = BodySm,
+    labelMedium = Caption,
+    labelSmall = Micro
 )

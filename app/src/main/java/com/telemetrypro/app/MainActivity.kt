@@ -13,7 +13,13 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.runtime.*
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLifecycleOwner
@@ -22,13 +28,13 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.telemetrypro.app.ui.components.AppTab
 import com.telemetrypro.app.ui.components.BottomNavBar
-import com.telemetrypro.app.ui.screens.DashboardScreen
-import com.telemetrypro.app.ui.screens.FullscreenMapScreen
-import com.telemetrypro.app.ui.screens.RecordScreen
+import com.telemetrypro.app.ui.screens.MapScreen
+import com.telemetrypro.app.ui.screens.PositionScreen
+import com.telemetrypro.app.ui.screens.SatellitesScreen
 import com.telemetrypro.app.ui.screens.SettingsScreen
-import com.telemetrypro.app.ui.screens.SkyviewScreen
-import com.telemetrypro.app.ui.screens.TrendsScreen
+import com.telemetrypro.app.ui.screens.TrackScreen
 import com.telemetrypro.app.ui.theme.TelemetryProTheme
 import com.telemetrypro.app.viewmodel.GpsViewModel
 
@@ -63,24 +69,27 @@ private fun MainApp() {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val isOnlineMode by viewModel.isOnlineMode.collectAsStateWithLifecycle()
     val isNetworkAvailable by viewModel.isNetworkAvailable.collectAsStateWithLifecycle()
-    val isRecording by viewModel.isRecording.collectAsStateWithLifecycle()
-    val recordingDistanceKm by viewModel.recordingDistanceKm.collectAsStateWithLifecycle()
     val sessions by viewModel.sessions.collectAsStateWithLifecycle()
     val nmeaLoggingEnabled by viewModel.nmeaLoggingEnabled.collectAsStateWithLifecycle()
     val cellInfo by viewModel.cellInfoProvider.cellInfo.collectAsStateWithLifecycle()
     val coordFormatDms by viewModel.coordFormatDms.collectAsStateWithLifecycle()
+    val speedUnit by viewModel.speedUnit.collectAsStateWithLifecycle()
+    val altitudeUnit by viewModel.altitudeUnit.collectAsStateWithLifecycle()
+    val distanceUnit by viewModel.distanceUnit.collectAsStateWithLifecycle()
+    val satSortKey by viewModel.satSortKey.collectAsStateWithLifecycle()
+    val satSortAsc by viewModel.satSortAsc.collectAsStateWithLifecycle()
+    val sessionSortKey by viewModel.sessionSortKey.collectAsStateWithLifecycle()
+
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
 
-    var selectedTab by remember { mutableIntStateOf(0) }
-    var showFullscreenMap by remember { mutableStateOf(false) }
+    var selectedTab by remember { mutableStateOf(AppTab.POSITION) }
+
     val hasPermission = remember {
         ContextCompat.checkSelfPermission(
-            context,
-            Manifest.permission.ACCESS_FINE_LOCATION
+            context, Manifest.permission.ACCESS_FINE_LOCATION
         ) == PackageManager.PERMISSION_GRANTED
     }
-
     var permissionGranted by remember { mutableStateOf(hasPermission) }
 
     val launcher = rememberLauncherForActivityResult(
@@ -124,31 +133,33 @@ private fun MainApp() {
     }
 
     Column(modifier = Modifier.fillMaxSize()) {
-        // Screen content
         Box(modifier = Modifier.weight(1f)) {
             when (selectedTab) {
-                0 -> DashboardScreen(
+                AppTab.POSITION -> PositionScreen(
                     state = state,
-                    isOnlineMode = isOnlineMode,
                     coordFormatDms = coordFormatDms,
-                    onFullscreenClick = { showFullscreenMap = true }
-                )
-                1 -> SkyviewScreen(
-                    state = state,
-                    isOnlineMode = isOnlineMode
-                )
-                2 -> TrendsScreen(
-                    state = state,
-                    isOnlineMode = isOnlineMode,
+                    speedUnit = speedUnit,
+                    altitudeUnit = altitudeUnit,
                     cellInfo = cellInfo,
                     onRefreshCellInfo = { viewModel.refreshCellInfo() }
                 )
-                3 -> RecordScreen(
+                AppTab.MAP -> MapScreen(
                     state = state,
-                    isRecording = isRecording,
-                    distanceKm = recordingDistanceKm,
+                    distanceUnit = distanceUnit
+                )
+                AppTab.SATELLITES -> SatellitesScreen(
+                    state = state,
+                    sortKey = satSortKey,
+                    sortAscending = satSortAsc,
+                    onSortChanged = { key, asc -> viewModel.setSatSort(key, asc) }
+                )
+                AppTab.TRACKS -> TrackScreen(
+                    state = state,
                     sessions = sessions,
                     trackRepository = viewModel.trackRepository,
+                    distanceUnit = distanceUnit,
+                    sessionSortKey = sessionSortKey,
+                    onSessionSortChanged = { key -> viewModel.setSessionSort(key) },
                     onStartRecording = { name -> viewModel.startRecording(name) },
                     onStopRecording = { viewModel.stopRecording() },
                     onMarkWaypoint = { label -> viewModel.markWaypoint(label) },
@@ -157,42 +168,31 @@ private fun MainApp() {
                     onDeleteSession = { id -> viewModel.deleteSession(id) },
                     onRenameSession = { id, name -> viewModel.renameSession(id, name) }
                 )
-                4 -> SettingsScreen(
+                AppTab.SETTINGS -> SettingsScreen(
+                    speedUnit = speedUnit,
+                    altitudeUnit = altitudeUnit,
+                    distanceUnit = distanceUnit,
+                    coordFormatDms = coordFormatDms,
                     isOnlineMode = isOnlineMode,
                     isNetworkAvailable = isNetworkAvailable,
-                    coordFormatDms = coordFormatDms,
-                    gpsFixStatus = when (state.fixStatus) {
-                        com.telemetrypro.app.data.GpsFixStatus.FIXED -> "3D FIX"
-                        com.telemetrypro.app.data.GpsFixStatus.SEARCHING -> context.getString(R.string.fix_status_searching)
-                        com.telemetrypro.app.data.GpsFixStatus.NO_SIGNAL -> context.getString(R.string.fix_status_no_signal)
-                    },
-                    isFixed = state.fixStatus == com.telemetrypro.app.data.GpsFixStatus.FIXED,
                     nmeaLoggingEnabled = nmeaLoggingEnabled,
+                    onSpeedUnitChanged = { key -> viewModel.setSpeedUnit(key) },
+                    onAltitudeUnitChanged = { key -> viewModel.setAltitudeUnit(key) },
+                    onDistanceUnitChanged = { key -> viewModel.setDistanceUnit(key) },
+                    onCoordFormatChanged = { dms -> viewModel.setCoordFormat(dms) },
                     onOnlineModeChanged = { enabled -> viewModel.setOnlineMode(enabled) },
+                    onNmeaLoggingChanged = { enabled -> viewModel.setNmeaLoggingEnabled(enabled) },
                     onLanguageChanged = {
                         val intent = Intent(context, MainActivity::class.java)
                         intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
                         context.startActivity(intent)
-                        // Activity will be recreated with new locale via attachBaseContext
-                    },
-                    onNmeaLoggingChanged = { enabled -> viewModel.setNmeaLoggingEnabled(enabled) },
-                    onCoordFormatChanged = { dms -> viewModel.setCoordFormat(dms) }
-                )
-            }
-
-            // Fullscreen map overlay
-            if (showFullscreenMap) {
-                FullscreenMapScreen(
-                    state = state,
-                    isOnlineMode = isOnlineMode,
-                    onClose = { showFullscreenMap = false }
+                    }
                 )
             }
         }
 
-        // Bottom navigation
         BottomNavBar(
-            selectedIndex = selectedTab,
+            selectedTab = selectedTab,
             onTabSelected = { selectedTab = it }
         )
     }

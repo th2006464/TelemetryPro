@@ -1,10 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <style name="Theme.TelemetryPro" parent="android:Theme.Material.NoActionBar">
-        <item name="android:colorBackground">#131313</item>
-        <item name="android:statusBarColor">#131313</item>
-        <item name="android:navigationBarColor">#131313</item>
+        <item name="android:colorBackground">#0B0C0E</item>
+        <item name="android:statusBarColor">#0B0C0E</item>
+        <item name="android:navigationBarColor">#0B0C0E</item>
         <item name="android:windowBackground">@color/background</item>
+        <item name="android:windowLightStatusBar">false</item>
     </style>
-    <color name="background">#131313</color>
+    <color name="background">#0B0C0E</color>
 </resources>

@@ -1,88 +1,80 @@
 package com.telemetrypro.app.ui.components
 
-import androidx.compose.animation.animateColorAsState
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Map
+import androidx.compose.material.icons.filled.MyLocation
+import androidx.compose.material.icons.filled.Route
+import androidx.compose.material.icons.filled.SatelliteAlt
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.outlined.Map
+import androidx.compose.material.icons.outlined.MyLocation
+import androidx.compose.material.icons.outlined.Route
+import androidx.compose.material.icons.outlined.SatelliteAlt
+import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.material3.Icon
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.telemetrypro.app.R
-import com.telemetrypro.app.ui.theme.*
+import com.telemetrypro.app.ui.theme.Accent
+import com.telemetrypro.app.ui.theme.AppSurface
+import com.telemetrypro.app.ui.theme.Caption
+import com.telemetrypro.app.ui.theme.TextPrimary
+import com.telemetrypro.app.ui.theme.TextTertiary
 
+enum class AppTab(
+    val labelRes: Int,
+    val icon: ImageVector,
+    val activeIcon: ImageVector
+) {
+    POSITION(R.string.nav_position, Icons.Outlined.MyLocation, Icons.Filled.MyLocation),
+    MAP(R.string.nav_map, Icons.Outlined.Map, Icons.Filled.Map),
+    SATELLITES(R.string.nav_satellites, Icons.Outlined.SatelliteAlt, Icons.Filled.SatelliteAlt),
+    TRACKS(R.string.nav_tracks, Icons.Outlined.Route, Icons.Filled.Route),
+    SETTINGS(R.string.nav_settings, Icons.Outlined.Settings, Icons.Filled.Settings)
+}
+
+/** Material 3 bottom navigation — five tabs, filled icons when active. */
 @Composable
 fun BottomNavBar(
-    selectedIndex: Int,
-    onTabSelected: (Int) -> Unit,
+    selectedTab: AppTab,
+    onTabSelected: (AppTab) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val tabs = listOf(
-        NavTab(stringResource(R.string.nav_dashboard), "⊞"),
-        NavTab(stringResource(R.string.nav_skyview), "⊡"),
-        NavTab(stringResource(R.string.nav_trends), "≣"),
-        NavTab(stringResource(R.string.nav_records), "◎"),
-        NavTab(stringResource(R.string.nav_settings), "⚙")
-    )
-
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .height(72.dp)
-            .background(SurfaceContainerLowest)
-            .border(width = 1.dp, color = OutlineVariant)
-            .padding(horizontal = 16.dp),
-        horizontalArrangement = Arrangement.SpaceAround,
-        verticalAlignment = Alignment.CenterVertically
+    NavigationBar(
+        modifier = modifier,
+        containerColor = AppSurface,
+        tonalElevation = 0.dp
     ) {
-        tabs.forEachIndexed { index, tab ->
-            val isSelected = index == selectedIndex
-            val textColor by animateColorAsState(
-                targetValue = if (isSelected) PrimaryFixedDim else OnSurfaceVariant,
-                label = "nav_color"
-            )
-            val bgColor = if (isSelected) PrimaryContainer.copy(alpha = 0.1f)
-                else Color.Transparent
-
-            Column(
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.Center,
-                modifier = Modifier
-                    .clickable { onTabSelected(index) }
-                    .padding(horizontal = 12.dp, vertical = 6.dp)
-                    .then(
-                        if (isSelected) Modifier
-                            .background(bgColor, RoundedCornerShape(12.dp))
-                            else Modifier
+        AppTab.entries.forEach { tab ->
+            val selected = tab == selectedTab
+            NavigationBarItem(
+                selected = selected,
+                onClick = { onTabSelected(tab) },
+                icon = {
+                    Icon(
+                        imageVector = if (selected) tab.activeIcon else tab.icon,
+                        contentDescription = stringResource(tab.labelRes),
+                        tint = if (selected) Accent else TextTertiary
                     )
-            ) {
-                Text(
-                    text = tab.icon,
-                    style = LabelCaps,
-                    color = textColor,
-                    fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal
+                },
+                label = {
+                    Text(
+                        text = stringResource(tab.labelRes),
+                        style = Caption,
+                        color = if (selected) TextPrimary else TextTertiary
+                    )
+                },
+                colors = NavigationBarItemDefaults.colors(
+                    indicatorColor = Accent.copy(alpha = 0.16f)
                 )
-                Text(
-                    text = tab.label,
-                    style = LabelCaps,
-                    color = textColor,
-                    fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal
-                )
-            }
+            )
         }
     }
 }
-
-private data class NavTab(val label: String, val icon: String)

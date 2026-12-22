@@ -5,17 +5,17 @@ package com.telemetrypro.app.data
  */
 enum class GpsFixStatus(val label: String) {
     FIXED("3D FIX"),        // Valid lat/lng available
-    SEARCHING("ACQUIRING"),  // Satellites visible but no fix yet
-    NO_SIGNAL("NO SIGNAL")   // No GNSS at all
+    SEARCHING("ACQUIRING"), // Satellites visible but no fix yet
+    NO_SIGNAL("NO SIGNAL")  // No GNSS at all
 }
 
 /**
  * Flight mode detection result.
  */
 enum class FlightMode(val label: String) {
-    NONE(""),                        // Normal ground movement
-    POSSIBLE_FLIGHT("FLIGHT?"),      // Speed > 200 km/h detected
-    HIGH_ALTITUDE("HIGH ALT")        // Many satellites but low precision
+    NONE(""),                    // Normal ground movement
+    POSSIBLE_FLIGHT("FLIGHT?"),  // Speed > 200 km/h detected
+    HIGH_ALTITUDE("HIGH ALT")    // Barometric cruise altitude
 }
 
 /**
@@ -30,14 +30,15 @@ data class LocationState(
     val latitude: Double = 0.0,
     val longitude: Double = 0.0,
     val accuracy: Float = 0f,   // meters
-    val provider: String = "",  // "gps" / "network" / "fused" — which provider produced this fix
+    val provider: String = "",  // "gps" / "network" / "fused"
 
     // Altitude
-    val altitude: Double = 0.0,  // meters above WGS84 ellipsoid
+    val altitude: Double = 0.0, // metres above WGS84 ellipsoid
 
-    // Speed
-    val speed: Float = 0f,       // m/s (convert to km/h for display)
-    val bearing: Float = 0f,     // degrees, 0=N, clockwise
+    // Speed & vertical speed
+    val speed: Float = 0f,              // m/s
+    val verticalSpeedMps: Float = 0f,   // m/s, + climb / − descend (smoothed)
+    val bearing: Float = 0f,            // degrees, 0=N, clockwise
 
     // Time
     val timestamp: Long = 0L,
@@ -51,10 +52,10 @@ data class LocationState(
     val satellites: List<SatelliteInfo> = emptyList(),
     val constellationStats: List<ConstellationStats> = emptyList(),
 
-    // NMEA log buffer (last ~20 lines)
+    // NMEA log buffer (last ~30 lines)
     val nmeaLogLines: List<String> = emptyList(),
 
-    // Derived display values (computed in ViewModel)
+    // Derived display values (computed in repository)
     val speedKmh: Float = 0f,
     val altitudeMeters: Double = 0.0,
     val latitudeDms: String = "",

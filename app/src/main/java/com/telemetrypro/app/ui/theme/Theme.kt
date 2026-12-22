@@ -5,56 +5,52 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
 
 // ============================================================
-// Astra Precision Dark Theme — Material 3 Override
-// Maps all DESIGN.md colors to M3 color roles
+// Telemetry Pro v1.11 — Theme
+// Dark-only instrument theme (product identity), mapped onto
+// Material 3 roles so system components inherit the tokens.
 // ============================================================
 
-private val AstraDarkColorScheme = darkColorScheme(
-    // Primary — Safety Yellow
-    primary = PrimaryFixedDim,
-    onPrimary = OnPrimary,
-    primaryContainer = PrimaryContainer,
-    onPrimaryContainer = OnPrimaryContainer,
+private val InstrumentDarkScheme = darkColorScheme(
+    primary = Accent,
+    onPrimary = OnAccent,
+    primaryContainer = AccentDim,
+    onPrimaryContainer = TextPrimary,
 
-    // Secondary — Signal Green
-    secondary = Secondary,
-    onSecondary = OnSecondary,
-    secondaryContainer = SecondaryContainer,
-    onSecondaryContainer = OnSecondaryContainer,
+    secondary = FixGreen,
+    onSecondary = OnAccent,
+    secondaryContainer = AppSurfaceHighest,
+    onSecondaryContainer = TextPrimary,
 
-    // Tertiary — Ice Blue
-    tertiary = Tertiary,
-    onTertiary = OnTertiary,
-    tertiaryContainer = TertiaryContainer,
-    onTertiaryContainer = OnTertiaryContainer,
+    tertiary = InfoBlue,
+    onTertiary = OnAccent,
+    tertiaryContainer = AppSurfaceHighest,
+    onTertiaryContainer = TextPrimary,
 
-    // Error
-    error = Error,
-    onError = OnError,
-    errorContainer = ErrorContainer,
-    onErrorContainer = OnErrorContainer,
+    error = ErrorRed,
+    onError = OnAccent,
+    errorContainer = ErrorRed.copy(alpha = 0.15f),
+    onErrorContainer = ErrorRed,
 
-    // Background & Surface
-    background = Background,
-    onBackground = OnBackground,
-    surface = Surface,
-    onSurface = OnSurface,
-    surfaceVariant = SurfaceVariant,
-    onSurfaceVariant = OnSurfaceVariant,
-    inverseSurface = InverseSurface,
-    inverseOnSurface = InverseOnSurface,
-
-    // Outline
-    outline = Outline,
-    outlineVariant = OutlineVariant,
+    background = AppBackground,
+    onBackground = TextPrimary,
+    surface = AppSurface,
+    onSurface = TextPrimary,
+    surfaceVariant = AppSurfaceHigh,
+    onSurfaceVariant = TextSecondary,
+    // surfaceContainer* / surfaceDim / surfaceBright require material3 1.2+;
+    // this project pins BOM 2023.10.01 (m3 1.1.x) — see README guardian rules.
+    inverseSurface = TextPrimary,
+    inverseOnSurface = AppBackground,
+    outline = AppHairline,
+    outlineVariant = AppHairline
 )
 
 @Composable
 fun TelemetryProTheme(content: @Composable () -> Unit) {
     MaterialTheme(
-        colorScheme = AstraDarkColorScheme,
-        typography = AstraTypography,
-        shapes = AstraShapes,
+        colorScheme = InstrumentDarkScheme,
+        typography = TelemetryTypography,
+        shapes = TelemetryShapes,
         content = content
     )
 }

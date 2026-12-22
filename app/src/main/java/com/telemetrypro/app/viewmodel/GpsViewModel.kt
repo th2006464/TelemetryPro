@@ -13,6 +13,7 @@ import com.telemetrypro.app.data.LocationState
 import com.telemetrypro.app.data.NetworkCellInfoProvider
 import com.telemetrypro.app.data.TrackRepository
 import com.telemetrypro.app.data.TrackSession
+import com.telemetrypro.app.data.Units
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -47,6 +48,52 @@ class GpsViewModel(application: Application) : AndroidViewModel(application) {
         prefs.getInt("coord_format", 0)
     )
     val coordFormatDms: StateFlow<Int> = _coordFormatDms.asStateFlow()
+
+    // --- Measurement units (persisted, applied app-wide) ---
+    private val _speedUnit = MutableStateFlow(prefs.getInt("speed_unit", 0))
+    val speedUnit: StateFlow<Int> = _speedUnit.asStateFlow()
+
+    private val _altitudeUnit = MutableStateFlow(prefs.getInt("alt_unit", 0))
+    val altitudeUnit: StateFlow<Int> = _altitudeUnit.asStateFlow()
+
+    private val _distanceUnit = MutableStateFlow(prefs.getInt("dist_unit", 0))
+    val distanceUnit: StateFlow<Int> = _distanceUnit.asStateFlow()
+
+    // --- Sort preferences ---
+    private val _satSortKey = MutableStateFlow(prefs.getInt("sat_sort_key", 0))
+    val satSortKey: StateFlow<Int> = _satSortKey.asStateFlow()
+
+    private val _satSortAsc = MutableStateFlow(prefs.getBoolean("sat_sort_asc", false))
+    val satSortAsc: StateFlow<Boolean> = _satSortAsc.asStateFlow()
+
+    private val _sessionSortKey = MutableStateFlow(prefs.getInt("session_sort_key", 0))
+    val sessionSortKey: StateFlow<Int> = _sessionSortKey.asStateFlow()
+
+    fun setSpeedUnit(key: Int) {
+        _speedUnit.value = key
+        prefs.edit().putInt("speed_unit", key).apply()
+    }
+
+    fun setAltitudeUnit(key: Int) {
+        _altitudeUnit.value = key
+        prefs.edit().putInt("alt_unit", key).apply()
+    }
+
+    fun setDistanceUnit(key: Int) {
+        _distanceUnit.value = key
+        prefs.edit().putInt("dist_unit", key).apply()
+    }
+
+    fun setSatSort(key: Int, ascending: Boolean) {
+        _satSortKey.value = key
+        _satSortAsc.value = ascending
+        prefs.edit().putInt("sat_sort_key", key).putBoolean("sat_sort_asc", ascending).apply()
+    }
+
+    fun setSessionSort(key: Int) {
+        _sessionSortKey.value = key
+        prefs.edit().putInt("session_sort_key", key).apply()
+    }
 
     /** Combined GPS + track recording state */
     val state: StateFlow<LocationState> = combine(

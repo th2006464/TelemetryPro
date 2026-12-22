@@ -2,8 +2,15 @@ package com.telemetrypro.app.ui.components
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -13,10 +20,17 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.telemetrypro.app.R
 import com.telemetrypro.app.data.SatelliteInfo
-import com.telemetrypro.app.ui.theme.*
+import com.telemetrypro.app.ui.theme.AppSurface
+import com.telemetrypro.app.ui.theme.AppSurfaceHighest
+import com.telemetrypro.app.ui.theme.Caption
+import com.telemetrypro.app.ui.theme.DataXs
+import com.telemetrypro.app.ui.theme.Eyebrow
+import com.telemetrypro.app.ui.theme.TextSecondary
 
+/** Signal-strength bars for the strongest satellites, constellation-coloured. */
 @Composable
 fun SnrBarGraph(
     satellites: List<SatelliteInfo>,
@@ -24,24 +38,23 @@ fun SnrBarGraph(
 ) {
     Column(
         modifier = modifier
-            .background(TileBackground, RoundedCornerShape(12.dp))
-            .border(1.dp, TileBorder, RoundedCornerShape(12.dp))
-            .padding(12.dp)
+            .background(AppSurface, RoundedCornerShape(16.dp))
+            .padding(16.dp)
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(stringResource(R.string.snr_signal_strength), style = LabelCaps, color = OnSurfaceVariant)
-            Text(stringResource(R.string.snr_dbhz), style = CodeSm, color = OnSurfaceVariant.copy(alpha = 0.6f))
+            Text(stringResource(R.string.snr_signal_strength), style = Eyebrow, color = TextSecondary)
+            Text(stringResource(R.string.snr_dbhz), style = DataXs, color = TextSecondary)
         }
 
-        Spacer(Modifier.height(12.dp))
+        Spacer(Modifier.height(14.dp))
 
         if (satellites.isEmpty()) {
-            Text(stringResource(R.string.snr_no_data), style = CodeSm, color = OnSurfaceVariant.copy(alpha = 0.4f))
+            Text(stringResource(R.string.snr_no_data), style = DataXs, color = TextSecondary)
         } else {
-            val maxSnr = 50f
             val sorted = satellites.sortedByDescending { it.snr }
             val displayCount = minOf(sorted.size, 16)
 
@@ -52,8 +65,8 @@ fun SnrBarGraph(
             ) {
                 for (i in 0 until displayCount) {
                     val sat = sorted[i]
-                    val ratio = (sat.snr / maxSnr).coerceIn(0f, 1f)
-                    val height = (ratio * 120).coerceAtLeast(4f)
+                    val ratio = (sat.snr / 50f).coerceIn(0f, 1f)
+                    val height = (ratio * 110).coerceAtLeast(4f)
 
                     Column(
                         horizontalAlignment = Alignment.CenterHorizontally,
@@ -61,25 +74,30 @@ fun SnrBarGraph(
                     ) {
                         Text(
                             text = "${sat.snr.toInt()}",
-                            style = CodeSm.copy(fontSize = androidx.compose.ui.unit.TextUnit(9f, androidx.compose.ui.unit.TextUnitType.Sp)),
-                            color = OnSurfaceVariant.copy(alpha = 0.7f)
+                            style = DataXs.copy(fontSize = 9.sp),
+                            color = TextSecondary
                         )
-                        Spacer(Modifier.height(2.dp))
+                        Spacer(Modifier.height(3.dp))
                         Canvas(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .height(height.dp)
                         ) {
                             drawRoundRect(
+                                color = AppSurfaceHighest,
+                                cornerRadius = CornerRadius(2f, 2f),
+                                size = Size(size.width, height.dp.toPx())
+                            )
+                            drawRoundRect(
                                 color = sat.constellation.color,
                                 cornerRadius = CornerRadius(2f, 2f),
                                 size = Size(size.width, size.height)
                             )
                         }
-                        Spacer(Modifier.height(2.dp))
+                        Spacer(Modifier.height(3.dp))
                         Text(
-                            text = "${sat.constellation.label}${sat.svid}",
-                            style = CodeSm.copy(fontSize = androidx.compose.ui.unit.TextUnit(8f, androidx.compose.ui.unit.TextUnitType.Sp)),
+                            text = "${sat.constellation.label.first()}${sat.svid}",
+                            style = DataXs.copy(fontSize = 8.sp),
                             color = sat.constellation.color,
                             maxLines = 1
                         )
@@ -87,19 +105,16 @@ fun SnrBarGraph(
                 }
             }
 
-            Spacer(Modifier.height(8.dp))
-            val legendConstellations = satellites.map { it.constellation }.distinct()
+            Spacer(Modifier.height(10.dp))
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                legendConstellations.forEach { c ->
+                satellites.map { it.constellation }.distinct().forEach { c ->
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Canvas(modifier = Modifier.size(8.dp)) {
-                            drawCircle(color = c.color)
-                        }
-                        Spacer(Modifier.width(3.dp))
-                        Text(c.label, style = CodeSm, color = c.color)
+                        Canvas(modifier = Modifier.size(7.dp)) { drawCircle(color = c.color) }
+                        Spacer(Modifier.width(4.dp))
+                        Text(c.label, style = Caption, color = c.color)
                     }
                 }
             }

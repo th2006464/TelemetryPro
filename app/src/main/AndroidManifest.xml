@@ -1,12 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- GPS / Location permissions -->
+    <!-- GPS / Location permissions.
+         Foreground only: the app holds no background service, and its privacy
+         promise is "everything stays on this device". -->
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
-
-    <!-- Required for GNSS satellite details on Android 12+ -->
-    <uses-permission android:name="android.permission.ACCESS_BACKGROUND_LOCATION" />
 
     <!-- Required for ConnectivityManager network state queries -->
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
