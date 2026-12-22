@@ -16,7 +16,7 @@
 </div>
 
 <p align="center">
-  <img src="docs/screens.png" width="90%" alt="Telemetry Pro — Dashboard, Skyview, Trends, Settings" />
+  <img src="docs/screens.png" width="90%" alt="Telemetry Pro — Position, Map, Satellites, Tracks, Settings" />
 </p>
 
 ---
@@ -25,36 +25,41 @@
 
 ## 中文
 
-纯本地、零网络的 Android GPS 遥测监控应用。将手机化身为航空玻璃座舱仪表盘 — 实时 GNSS 数据、多星座卫星追踪、飞行模式检测，全部以航空级深色主题呈现。
+纯本地、零网络的 Android GPS 遥测监控应用。将手机化身为航空级深空仪器 — 实时 GNSS 数据、多星座卫星追踪、离线城市地图、轨迹记录与回溯，以深空仪器暗色主题呈现（v1.11 起按 Apple HIG 规范重设计）。
 
-### 功能
+### 功能（v1.11 · 五页架构）
 
-#### Dashboard 仪表盘
-- **GNSS 坐标** — 经纬度 DD/DMS 双格式，每秒刷新
-- **离线地图** — osmdroid 瓦片缓存，仅显示位置光点，无城市标签，无需网络
-- **星座概览** — 每个星座的可见卫星数、参与定位数、最佳 SNR
-- **气压高度**和**地面速度**（km/h）
-- **SNR 柱状图** — 按星座着色，按信号强度排序
-- **NMEA 日志流** — 实时滚动 GPS 原始语句
+#### 位置 Position
+- **GNSS 坐标** — 大号等宽数字，DD/DMS 双格式，含定位来源与首次定位耗时 (TTFF)
+- **运动面板** — 地面速度、高度、真实垂直速度（12s 高度差窗口 + EMA 平滑）、精度、卫星数
+- **定位来源面板**（可折叠）— A-GNSS 辅助状态、网络连接、航向、基站诊断（运营商/制式/信号/小区标识）
 
-#### Skyview 卫星天图
-- **雷达扫描器** — 动画扫描，星座着色卫星光点按仰角/方位角绘制
-- **星座图例** — 可切换各系统显示/隐藏
-- **卫星清单表** — SVID、星座、仰角、方位角、SNR (dB-Hz)、锁定状态（颜色标记）
-- **健康摘要** — 总可见数、参与定位数、全系统最佳 SNR
+#### 地图 Map — 离线飞行地图
+- **点阵世界地图** — 720×360 墨卡托网格，完全离线渲染
+- **最近大城市卡片** — 距离 + 八方位罗盘方向 + 地图虚线连线；另有次近城市角标
+- **209 个中英双语城市**（三级分级：锚点城市常显，缩放后逐级展开）
+- **经纬网格**（30° 经线 + 关键纬线，带标签）与当前航向箭头
+- **录制轨迹叠加** — 飞机上即可知道自己在哪个城市附近
 
-#### Trends 趋势
-- **速度表** — 环形进度指示器，实时 km/h 读数
-- **高度趋势** — 近期高度历史折线图
-- **垂直速度指示器 (VSI)** — 爬升/下降速率 m/s
-- **地形背景** — 图表后方微妙的海拔渐变
+#### 卫星 Satellites
+- **星座概览** — 每个星座的可见/参与定位数，按星座配色
+- **SNR 柱状图** — 最强卫星信号强度，按星座着色
+- **卫星清单** — SVID、星座、仰角、方位角、SNR、锁定状态
+- **完善排序** — 信号/星座/编号/仰角 × 升降序，持久化记忆
 
-#### Settings 设置
-- **单位切换** — 公制 (km/h, m) / 英制 (mph, ft)
-- **坐标格式** — DD（十进制度）、DMS（度分秒）、UTM
-- **高度基准** — WGS84 椭球面或 MSL 校正
-- **离线数据** — 导出 NMEA 日志、清除缓存地图瓦片
-- **隐私声明** — 所有数据留在设备上，零网络传输
+#### 轨迹 Tracks
+- **战术网格地图** — 录制（琥珀）/回溯（绿）/参考路径（虚线）/航点菱形/偏航红圈
+- **航点标记** — 命名航点，回溯时显示下一航点距离与方向
+- **回溯模式** — 正向/反向，启动前校验与轨迹端点距离，已走/剩余实时统计
+- **历史管理** — 时间/距离/时长/名称排序，重命名，删除需二次确认
+- **存储 v2** — JSON 文件原子写入，名称无字符限制，旧数据自动迁移
+
+#### 设置 Settings
+- **真实单位系统** — 速度（km/h / mph / kn）、高度（m / ft）、距离（km / mi）全局生效并持久化
+- **坐标格式** — DD / DMS
+- **NMEA 记录** — 随轨迹录制自动开关
+- **网络辅助定位开关** 与语言切换
+- **隐私** — 仅前台定位权限，所有数据仅存本机
 
 #### 飞行模式检测
 自动识别高速/高空环境：
@@ -67,31 +72,32 @@
 
 | 星座 | 颜色 | 色值 |
 |:---|:---|:---|
-| **GPS**（美国） | 信号绿 | `#78DC77` |
-| **GLONASS**（俄罗斯） | 天蓝 | `#4FC3F7` |
-| **Galileo**（欧盟） | 薰衣草紫 | `#CE93D8` |
-| **BeiDou / 北斗**（中国） | 琥珀橙 | `#FFB74D` |
-| **QZSS**（日本） | 青绿 | `#4DB6AC` |
-| **IRNSS**（印度） | 玫瑰粉 | `#F48FB1` |
-| **SBAS** | 中性灰 | `#9E9E9E` |
-| **未知** | 暗灰 | `#616161` |
+| **GPS**（美国） | 信号绿 | `#52D68F` |
+| **GLONASS**（俄罗斯） | 天蓝 | `#6FB7FF` |
+| **Galileo**（欧盟） | 薰衣草紫 | `#C79BEB` |
+| **BeiDou / 北斗**（中国） | 琥珀橙 | `#FFB454` |
+| **QZSS**（日本） | 青绿 | `#4FD1C5` |
+| **IRNSS**（印度） | 玫瑰粉 | `#F58FB4` |
+| **SBAS** | 中性灰 | `#9A9DA3` |
+| **未知** | 暗灰 | `#63666B` |
 
 通过 Android `GnssStatus.getConstellationType()`（API 26+）识别。
 
 ### 点阵世界地图
 
-仪表盘内置一个完全由 Jetpack Compose `Canvas` 渲染的交互式世界地图 — 无需网络、无需瓦片服务器、无需 Google Maps。采用点阵网格 + 城市标签 + GPS 定位标记，并支持完整的双指缩放/单指拖动。
+地图页内置一个完全由 Jetpack Compose `Canvas` 渲染的交互式世界地图 — 无需网络、无需瓦片服务器、无需 Google Maps。采用点阵网格 + 分级城市标签 + 最近大城市连线 + GPS 定位标记，并支持完整的双指缩放/单指拖动。
 
-**渲染管线**：多边形轮廓 → 126×60 二值网格 → 行程编码位图 → Canvas 渲染
+**渲染管线**（v1.8 升级网格，v1.11 重写渲染）：Natural Earth 50m 陆地多边形 → 720×360 墨卡托二值网格（0.5°/格）→ 离线 Base64 打包进源码 → 运行时预渲染 3× 超采样 `ImageBitmap`（每帧一次 `drawImage` GPU 调用）
 
 ```
 ┌──────────────────────────────────────────────────────────────────────┐
-│  1. WorldMapData.kt         2. WorldMapGrid.kt      3. Canvas        │
+│  1. 生成脚本                 2. WorldMapGrid.kt     3. DotMatrixMap   │
 │  ┌──────────────────┐      ┌──────────────────┐    ┌──────────────┐ │
-│  │ 简化大陆          │  →   │ 126×60 位图      │ → │ drawPoints() │ │
-│  │ 多边形轮廓        │      │ (RLE 压缩)       │    │ 逐可见网格   │ │
-│  │ (7 大洲,          │      │ isLand(x,y):bool │    │ 单元绘制     │ │
-│  │  ~500 顶点)       │      │ 离线预生成       │    │              │ │
+│  │ tools/map/        │  →   │ 720×360 墨卡托   │ → │ 预渲染 3×    │ │
+│  │ generate_world_   │      │ Base64 位图      │    │ ImageBitmap  │ │
+│  │ map_v2.js         │      │ isLand(x,y):bool │    │ + 网格/城市/ │ │
+│  │ (Natural Earth    │      │ (~0.5°/格)       │    │ 连线/轨迹    │ │
+│  │  50m 多边形)      │      │                  │    │              │ │
 │  └──────────────────┘      └──────────────────┘    └──────────────┘ │
 └──────────────────────────────────────────────────────────────────────┘
 ```
@@ -100,44 +106,44 @@
 
 | 属性 | 值 |
 |:---|:---|
-| 网格尺寸 | 126 列 × 60 行 |
-| 投影方式 | 等距矩形 (Plate Carrée) |
-| X 轴 | -180° (第 0 列) → +180° (第 125 列)，线性映射 |
-| Y 轴 | 墨卡托变换：`y = 60 × (1 - ln(tan(π/4 + φ/2)) / mercMax) / 2` |
+| 网格尺寸 | 720 列 × 360 行（0.5°/格，约 55 km 精度） |
+| 投影方式 | 墨卡托（Web Mercator 变体） |
+| 纬度覆盖 | +85°N ~ −60°S（移除南极洲以提高有效区域密度） |
+| X 轴 | −180° (第 0 列) → +180° (第 719 列)，线性映射 |
+| Y 轴 | 墨卡托变换：`y = gridH × (1 − mercY(φ)/mercMax)`，行号由 `inverseMercatorLat` 反解 |
 | 网格单元 | 正方形：通过固定宽高比保证 `cellW == cellH` |
-| Canvas 适配 | 126:60 letterbox — 短边填充留白，永不拉伸 |
+| Canvas 适配 | 720:360 (2:1) letterbox — 短边填充留白，永不拉伸 |
 
-Y 轴采用墨卡托投影来纠正等距矩形投影在极地附近的畸变。纬度被钳制在 ±85° 以避免极点的奇异性，然后通过逆 Gudermannian 函数映射：`yMerc = ln(tan(π/4 + φ/2))`。结果归一化到 0–60 的网格范围，呈现出视觉上熟悉的世界地图 — 格陵兰和南极洲的比例大小符合直觉。
+Y 轴采用墨卡托投影来纠正等距矩形投影在极地附近的畸变。纬度被钳制在 ±85° 以避免极点的奇异性，然后通过逆 Gudermannian 函数映射：`yMerc = ln(tan(π/4 + φ/2))`。生成脚本对每一行使用 `inverseMercatorLat` 反解纬度后再做多边形填充，因此网格与运行时投影完全一致。
 
 #### 固定宽高比与 Letterbox
 
-无论可用 Canvas 空间如何变化，地图始终保持 126:60 (2.1:1) 的固定宽高比：
+无论可用 Canvas 空间如何变化，地图始终保持 720:360 (2:1) 的固定宽高比：
 
 ```
 若 canvasAspect > worldAspect (宽屏)：
   → 按高度适配，水平 letterbox
-  → mapH = canvasH × scale, mapW = mapH × 2.1
+  → mapH = canvasH × scale, mapW = mapH × 2.0
 
 若 canvasAspect < worldAspect (竖屏)：
   → 按宽度适配，垂直 letterbox
-  → mapW = canvasW × scale, mapH = mapW / 2.1
+  → mapW = canvasW × scale, mapH = mapW / 2.0
 
 网格单元尺寸：
-  cellW = mapW / 126, cellH = mapH / 60
-  由于 mapW/mapH = 126/60 → cellW == cellH (正方形单元)
+  cellW = mapW / 720, cellH = mapH / 360
+  由于 mapW/mapH = 720/360 → cellW == cellH (正方形单元)
 ```
 
 Letterbox 区域作为天然的视口边界 — 地图内容完美居中，多余空间以背景色填充。这是解决早期版本"地图变形"问题的根本方案。
 
 #### GPS 定位标记
 
-当获取到 GNSS 定位时，用户位置以醒目的发光十字准星绘制在地图上：
+当获取到 GNSS 定位时，用户位置以琥珀色光点绘制在地图上（v1.11 视觉）：
 
-- **外层脉冲环** — 12px 半径，Primary 色 35% 透明度
-- **中层实心环** — 5px 实心 Primary
-- **核心圆点** — 2.5px PrimaryFixed（不透明）
-- **十字准星** — 四个方向各 10px，60% 透明
-- **坐标标签** — `lat, lon` 等宽字体，自适应大小 (7–12sp)
+- **光晕** — 11px 半径琥珀 Accent 低透明度
+- **实心点** — 5.5px Accent
+- **核心** — 背景色小点，形成"环形"仪表感
+- **航向箭头** — 有速度且 bearing 有效时，绘制朝向机翼形箭头
 
 位置从 WGS84 坐标通过墨卡托网格变换映射为 Canvas 像素坐标，与所有地图元素共用同一套投影算法。
 
@@ -168,7 +174,7 @@ Letterbox 区域作为天然的视口边界 — 地图内容完美居中，多�
 │  │              │    │      - offset)         │        │
 │  └─────────────┘    └──────────────────────┘        │
 │                                                     │
-│  缩放范围: 0.5× – 5.0×                               │
+│  缩放范围: 0.6× – 24×                               │
 └────────────────────────────────────────────────────┘
 ```
 
@@ -182,20 +188,22 @@ Letterbox 区域作为天然的视口边界 — 地图内容完美居中，多�
 - **尚未定位** → 回退居中于中国中心 (35°N, 105°E)
 - `centeredOnFix` 标志确保每次定位获取仅执行一次居中 — 后续拖动完全由用户控制
 
-#### 城市标签（210 个城市）
+#### 城市标签（209 个城市 · 三级分级）
 
-城市标记以两个视觉层级呈现，均随缩放比例变化：
+城市标记以三个视觉层级呈现（v1.11 重做），配色为地图专用灰阶，随缩放逐级展开：
 
-| 缩放 | 可见性 |
-|:---|:---|
-| < 0.8× | 隐藏（避免杂乱） |
-| 0.8× – 1.0× | 仅显示半透明空心圆 (30% 透明) |
-| 1.0× – 2.0× | 空心圆 (50% 透明) |
-| ≥ 2.0× | 空心圆 + 城市名称标签 (70% 透明)，自适应字号 |
+| 层级 | 数量 | 说明 | 标签可见条件 |
+|:---|:---|:---|:---|
+| Tier 1 锚点城市 | ~40 | 北京/上海/东京/伦敦/纽约/悉尼… | 任意缩放常显 |
+| Tier 2 主要城市 | ~130 | 省会与大区中心 | 缩放 ≥ 1.7× |
+| Tier 3 区域填充 | ~40 | 次级城市 | 缩放 ≥ 4× |
 
-标签字号与缩放反向缩放：`(9 / scale).coerceIn(6sp, 11sp)` — 缩小时标签缩小防止重叠，放大时标签增大便于阅读。标签垂直偏移于标记圆下方 4px，水平居中。
+- 城市名**中英双语**，随应用语言切换（`City.displayName(isZh)`）
+- **最近大城市**以 InfoBlue 虚线与当前位置连线，卡片同时显示距离与八方位
+- 标签通过 Compose `TextMeasurer` 用 `drawText()` 渲染 — 每个标签无 `BasicText` 组合项开销
+- 可见性由缩放阈值和 Canvas 边界双重控制（超出边距即剔除）
 
-各区域覆盖：
+覆盖范围（节选）：
 
 | 区域 | 数量 | 示例 |
 |:---|:---|:---|
@@ -212,47 +220,32 @@ Letterbox 区域作为天然的视口边界 — 地图内容完美居中，多�
 | 南美洲 | 16 | 圣保罗、布宜诺斯艾利斯、利马、基多、拉巴斯… |
 | 大洋洲 | 13 | 悉尼、墨尔本、奥克兰、达尔文、火奴鲁鲁… |
 
-城市标签通过 Compose `TextMeasurer` 用 `drawText()` 渲染 — 每个标签无 `BasicText` 组合项开销。可见性由缩放阈值和 Canvas 边界双重控制（超出 ±50px 边距即剔除）。
+#### 录制轨迹叠加
 
-#### 轨迹记录路径
-
-当用户录制轨迹时（设置 → 轨迹录制），航点绘制为：
-
-- **路径线段** — Secondary（信号绿）50% 透明，1.5px 描边
-- **起点标记** — 4px 实心圆，80% 透明
-- **终点标记** — 4px 实心圆，PrimaryFixed（不透明安全黄）
-
-#### 全屏地图
-
-点击仪表盘上的 ⛶ 按钮打开 `FullscreenMapScreen`：
-
-- 强制**传感器横屏**方向 (`SCREEN_ORIENTATION_SENSOR_LANDSCAPE`)
-- 隐藏所有 UI 装饰：标题栏、缩放提示、圆角边框
-- `DotMatrixMap(isFullscreen = true)` 渲染纯 Canvas 全屏地图
-- 通过返回手势或系统返回键退出，恢复竖屏
-
-全屏模式复用相同的 `DotMatrixMap` 组件 — 仅修饰符和装饰不同，确保视觉一致性。
+录制轨迹时（轨迹页），路径以琥珀色（MapTrack）叠加在世界地图上 — 与陆地、城市、连线共用同一投影，飞行途中可回看整段航迹。
 
 #### 数据文件
 
-| 文件 | 大小 | 作用 |
-|:---|:---|:---|
-| `WorldMapData.kt` | ~580 行 | 7 大洲多边形轮廓 + 210 个城市坐标 |
-| `WorldMapGrid.kt` | ~120 行 | 126×60 RLE 位图：`isLand(col, row)` 高速网格查询 |
-| `DotMatrixMap.kt` | ~335 行 | Canvas 组件：投影、渲染、手势处理 |
+| 文件 | 作用 |
+|:---|:---|
+| `WorldMapGrid.kt` | 720×360 Base64 陆地位图：`isLand(col, row)` 高速网格查询（生成脚本产出，勿手改） |
+| `WorldMapProjection.kt` | 墨卡托正反解（`longitudeToGridX` / `mercatorY` / `inverseMercatorLat`） |
+| `WorldMapCities.kt` | 209 个中英双语城市坐标 + `nearestCities()` 就近查询 |
+| `DotMatrixMap.kt` | Canvas 组件：3× 超采样位图、网格线、分级城市、连线、轨迹、手势 |
 
 ### 架构
 
 ```
 ┌────────────────────────────────────────────────┐
 │                  Jetpack Compose UI              │
-│  ┌───────┐ ┌───────┐ ┌───────┐ ┌───────┐      │
-│  │仪表盘  │ │卫星天图│ │趋势图  │ │ 设置  │      │
-│  └───┬───┘ └───┬───┘ └───┬───┘ └───┬───┘      │
-│      └──────────┴──────────┴─────────┘          │
+│  ┌─────┐ ┌─────┐ ┌─────┐ ┌─────┐ ┌─────┐     │
+│  │位置 │ │地图 │ │卫星 │ │轨迹 │ │设置 │     │
+│  └──┬──┘ └──┬──┘ └──┬──┘ └──┬──┘ └──┬──┘     │
+│     └────────┴───────┴──────┴────────┘         │
 │                       │                          │
 │              GpsViewModel（共享）                 │
 │              LocationState StateFlow              │
+│         + 单位/排序偏好（持久化）                  │
 ├───────────────────────┼──────────────────────────┤
 │               GpsRepository                      │
 │  ┌────────────────┼──────────────────────┐       │
@@ -263,11 +256,13 @@ Letterbox 区域作为天然的视口边界 — 地图内容完美居中，多�
 │  │  └────────┘ └────────┘ └─────────┘   │       │
 │  └──────────────────────────────────────┘       │
 ├──────────────────────────────────────────────────┤
+│        TrackRepository（JSON 持久化 v2）           │
+├──────────────────────────────────────────────────┤
 │                  Android GNSS 硬件层               │
 └──────────────────────────────────────────────────┘
 ```
 
-**MVVM + StateFlow** — 四个页面共享一个 `GpsViewModel`，统一的 `LocationState` 数据类供所有视图消费。`WhileSubscribed(5000)` 策略确保最后一个观察者离开后 GPS 仍运行 5 秒。
+**MVVM + StateFlow** — 五个页面共享一个 `GpsViewModel`，统一的 `LocationState` 数据类供所有视图消费。`WhileSubscribed(5000)` 策略确保最后一个观察者离开后 GPS 仍运行 5 秒。
 
 **零 Google Play Services** — 仅使用 `android.location.LocationManager`，可在 AOSP/非 Google 设备运行，完全无需网络。
 
@@ -281,42 +276,52 @@ TelemetryPro/
 │   └── src/main/
 │       ├── AndroidManifest.xml
 │       ├── java/com/telemetrypro/app/
-│       │   ├── MainActivity.kt          # 入口，导航宿主
+│       │   ├── MainActivity.kt          # 入口，AppTab 五页导航宿主
 │       │   ├── data/
 │       │   │   ├── Constellation.kt     # 八星座枚举 + 颜色映射
-│       │   │   ├── GpsRepository.kt     # LocationManager 封装
+│       │   │   ├── GpsRepository.kt     # LocationManager 封装 + VSI 计算
 │       │   │   ├── LocationState.kt     # UI 状态数据类
-│       │   │   └── SatelliteInfo.kt     # 卫星 + 统计模型
+│       │   │   ├── SatelliteInfo.kt     # 卫星 + 统计模型
+│       │   │   ├── TrackSession.kt      # 轨迹/航点数据类
+│       │   │   ├── TrackRepository.kt   # 轨迹存储 v2（JSON 原子写入）
+│       │   │   ├── GeoUtils.kt          # Haversine/方位角/DMS 地理计算
+│       │   │   └── Units.kt             # 单位枚举与换算
 │       │   ├── viewmodel/
-│       │   │   └── GpsViewModel.kt      # 共享 ViewModel
+│       │   │   └── GpsViewModel.kt      # 共享 ViewModel + 偏好持久化
 │       │   └── ui/
-│       │       ├── theme/               # Astra Precision 设计令牌
-│       │       ├── components/          # 可复用组件
+│       │       ├── theme/               # Deep-Space Instrument 设计令牌
+│       │       ├── components/          # StatusHeader/DataCard/GridMap 等
 │       │       ├── map/                 # 点阵世界地图
-│       │       │   ├── DotMatrixMap.kt   # Canvas + 手势 + 投影
-│       │       │   ├── WorldMapData.kt   # 7 大洲 + 210 城市
-│       │       │   └── WorldMapGrid.kt   # 126×60 RLE 陆地位图
-│       │       └── screens/             # 5 个页面
+│       │       │   ├── DotMatrixMap.kt   # Canvas + 手势 + 投影 + 分级城市
+│       │       │   ├── WorldMapCities.kt # 209 个中英双语城市
+│       │       │   ├── WorldMapGrid.kt   # 720×360 Base64 陆地位图(生成)
+│       │       │   └── WorldMapProjection.kt # 墨卡托正反解
+│       │       └── screens/             # 位置/地图/卫星/轨迹/设置
 │       └── res/
+├── tools/map/generate_world_map_v2.js   # 地图位图生成脚本
 ├── build.gradle.kts
 ├── settings.gradle.kts
 └── README.md
 ```
 
-### 设计系统 — Astra Precision
+### 设计系统 — Deep-Space Instrument（v1.11）
+
+按 Apple HIG 视觉规范重做：暗色唯一主题（产品身份）、分层表面、单一强调色、等宽字体承载一切测量值。
 
 | 角色 | 色值 | 用途 |
 |:---|:---|:---|
-| 背景 | `#131313` | 深炭黑底色 |
-| 表面 | `#201F1F` | 卡片面板 |
-| 主色（安全黄） | `#FFD700` | 定位状态、关键数据 |
-| 副色（信号绿） | `#78DC77` | 健康状态、已锁定卫星 |
-| 第三色（大气蓝） | `#2196F3` | 辅助数据 |
-| 前景文字 | `#E5E2E1` | 主要文字 |
+| 背景 | `#0B0C0E` | 页面底色 |
+| 表面 | `#141519` → `#1B1D22` → `#24262C` | 三层卡片（表面/高/最高），发丝线 `#2A2D33` 分隔 |
+| 强调色（琥珀） | `#FFC94A` | 选中态、关键数值、地图定位点（OnAccent `#221A00`） |
+| 成功绿 | `#52D68F` | 3D 定位、已锁定卫星、回溯轨迹 |
+| 警告琥珀 | `#FFB454` | 搜索中、飞行提示 |
+| 错误红 | `#FF5A5F` | 停止按钮、偏航警告、删除 |
+| 信息蓝 | `#7DB1FF` | 城市连线、下降指示 |
+| 文字 | `#EFEFF1` / `#A2A4AA` / `#7A7C83` | 主/次/三级 |
 
-**字体**：JetBrains Mono（数据数值 — 等宽防抖）+ Inter（标签、导航）
+**字体**：系统 Monospace（数据数值 — 等宽防抖）+ 系统 Sans（标签、导航）；数据字阶 13/16/22/30/40sp，界面字阶 11–24sp。
 
-**特效**：12px 柔光（模拟 LED/CRT 荧光）、呼吸动画状态灯、色调深浅层次
+**特效**：仅活动状态灯呼吸（1400ms），克制使用 — 仪表感来自版式与留白，不靠光效。
 
 ### 构建
 
@@ -333,16 +338,17 @@ cd TelemetryPro
 | 最低 SDK | 26 (Android 8.0) |
 | 目标 SDK | 34 |
 | Gradle | 8.2 |
-| osmdroid | 6.1.18 |
+
+零第三方 UI/地图依赖 — 世界地图、网格地图、图表全部自绘 Canvas。
 
 ### 开发心得
 
-1. **主题即代码** — Astra Precision 设计令牌 1:1 移植到 `Color.kt`/`Type.kt`/`Shape.kt`，后续新增页面自动继承航空美学。
-2. **字体本地化** — JetBrains Mono + Inter 打包为 Android `font` 资源，首次启动即可离线使用（区别于 HTML 原型依赖 Google Fonts CDN）。
-3. **osmdroid 替代 Google Maps** — 无 Play Services 依赖，可配置磁盘缓存，关闭地名标签，仅显示位置光点。
+1. **主题即代码** — Deep-Space Instrument 设计令牌 1:1 落在 `Color.kt`/`Type.kt`/`Shape.kt`，后续新增页面自动继承一致视觉。
+2. **系统字体而非打包字体** — v1.11 起使用系统 Monospace/Sans：零体积成本、跟随系统无障碍设置，等宽特性由系统等宽字体保证。
+3. **自绘点阵地图替代任何地图 SDK** — 无 Play Services、无瓦片、无网络；3× 超采样预渲染位图让拖动/缩放每帧只有一次 `drawImage` GPU 调用。
 4. **GnssStatus.Callback 替代 GpsStatus.Listener** — 现代 API（24+）提供 `getConstellationType()` 实现八星座区分，并支持逐卫星 `hasAlmanacData()`/`hasEphemerisData()`。
-5. **单一 ViewModel** — 四个页面共用同一个 GPS 数据源，生命周期由 `MainActivity` 统一管理，切换标签不重启 GNSS 引擎。
-6. **速度噪声** — `Location.getSpeed()` 返回 m/s，低速时有抖动。当前展示原始读数，后续优化方向：指数移动平均滤波。
+5. **单一 ViewModel** — 五个页面共用同一个 GPS 数据源，生命周期由 `MainActivity` 统一管理，切换标签不重启 GNSS 引擎。
+6. **速度噪声** — `Location.getSpeed()` 返回 m/s，低速时有抖动。当前展示原始读数；垂直速度已用 12s 滑动窗口 + EMA 平滑处理。
 7. **纯 JDK 构建** — 无需 Android Studio。关键配置：`local.properties` 指向 SDK 根目录、`ANDROID_HOME` 环境变量、`gradle.properties` 设置 `android.useAndroidX=true`。
 8. **点阵地图手势演进** — 地图手势经历了四轮迭代：v1.4.2 将地图从 ScrollView 中移出（解决事件被父组件拦截）；v1.6.1 尝试手动 `awaitPointerEventScope` 底层事件处理（因 `awaitEachGesture` 无 Compose 1.5.x 支持而放弃）；v1.6.2 实现 anchored zoom 但缺 `mapLeft` 补偿（放大时向左上角漂移）；v1.6.4 回归 `detectTransformGestures` 并补全 letterbox 偏移补偿，最终根治所有交互问题。
 9. **负数取模陷阱** — Kotlin 的 `%` 运算符对负数返回负值（与 Python/数学定义不同），导致 v1.6.3 地图网格整整偏移 48 列。移除取模操作、直接使用原始偏移值是最简解决方案。
@@ -396,13 +402,13 @@ cd TelemetryPro
 | `DotMatrixMap.kt` `gridStartX` | `val gridStartX = mapLeft + offsetX`（**无取模**） | v1.6.3 曾用 `% cellW` 导致负数取模 bug，地图偏移 48 列。Kotlin `%` 对负数返回负值，与 Python 不同。**永远不要加回取模**。 |
 | `DotMatrixMap.kt` `latLngToCanvas` | `gridStartX + gx * cellW`（**无 +cellW/2**） | v1.7.1 移除了多余的半格偏移。`gx` 已是连续坐标，加半格会导致城市标签与陆地点阵错位，全屏模式尤其明显。 |
 | `DotMatrixMap.kt` `centeredOnFix` 标志 | 首次 fix 时居中一次，之后用户控制 | 若每次 fix 都重置 offset，用户拖动后会被瞬间拉回。`centeredOnFix` 确保"居中仅一次"语义。 |
-| `DotMatrixMap.kt` 固定宽高比 | `worldAspect = 126f / 60f` + letterbox | 横屏全屏时若按 Canvas 实际宽高拉伸，地图会变形。固定 2.1:1 + letterbox 是唯一正确方案。 |
+| `DotMatrixMap.kt` 固定宽高比 | `worldAspect = 720f / 360f` + letterbox | 横屏全屏时若按 Canvas 实际宽高拉伸，地图会变形。固定 2:1 + letterbox 是唯一正确方案。 |
 | `GpsRepository.kt` 卫星去重 | `satMap[constellationType to svid] = info` | 部分设备同一卫星会以 UNKNOWN + 真实星座双重上报，不去重会导致 LazyColumn key 冲突崩溃（v1.6.4 闪退根因）。 |
-| `SkyviewScreen.kt` LazyColumn key | `key = { "${it.constellation.constellationType}_${it.svid}" }` | 必须用 `constellationType`（Int）而非 `label`（String），因为 UNKNOWN 星座下 svid 跨系统重叠。**不能用 label + svid**。 |
+| `SatellitesScreen.kt` LazyColumn key | `key = { "${it.constellation.constellationType}_${it.svid}" }` | 必须用 `constellationType`（Int）而非 `label`（String），因为 UNKNOWN 星座下 svid 跨系统重叠。**不能用 label + svid**。 |
 | `GpsViewModel.kt` 网络监控 | `registerDefaultNetworkCallback` + `checkNetworkImmediate()` | v1.6.2 曾用 `registerNetworkCallback(NetworkRequest)`，部分设备回调不触发。`registerDefaultNetworkCallback` 更可靠，配合主动查询避免竞态。 |
 | `GpsRepository.kt` NaN 清洗 | `status.getCn0DbHz(i).let { if (it.isNaN() \|\| it < 0) 0f else it }` | `getCn0DbHz` 在卫星无信号时返回 NaN，`coerceIn` 对 NaN 无效，会导致 SNR 柱状图和 avgSnr 计算异常。 |
-| `WorldMapGrid.kt` RLE 位图 | `bitmap: ByteArray` + `isLand(x, y)` | 这是离线预生成的 126×60 陆地位图，**不要手动编辑字节**。如需更新海岸线，用脚本重新生成。 |
-| `FullscreenMapScreen.kt` 横屏 | `requestedOrientation = SCREEN_ORIENTATION_SENSOR_LANDSCAPE` | 全屏地图必须横屏，否则点阵布局错乱。`DisposableEffect` 退出时恢复 `UNSPECIFIED`。 |
+| `WorldMapGrid.kt` Base64 位图 | `bitmap: ByteArray` + `isLand(x, y)` | 这是离线预生成的 720×360 陆地位图，**不要手动编辑字节**。如需更新海岸线，运行 `tools/map/generate_world_map_v2.js` 重新生成（历史教训：v1.6.x 曾手改 RLE 导致海岸线错位）。 |
+| ~~`FullscreenMapScreen.kt` 横屏~~ | 已于 v1.11 移除 | 全屏地图模式随信息架构重组（五页制）移除；地图页本身即全幅。 |
 
 #### 三、常见问题与排查思路
 
@@ -411,9 +417,9 @@ cd TelemetryPro
 - 检查 `detectTransformGestures` 是否被替换为手动 `awaitPointerEventScope` — Compose 1.5.x 中后者极易出错，**坚持用原生 API**
 - 检查 anchored zoom 公式是否包含 `oldLeft`/`newLeft` — 缺失会导致缩放向左上角漂移
 
-**2. 进入 Skyview 页面闪退**
+**2. 进入卫星页闪退**
 - 根因 99% 是 LazyColumn key 不唯一。检查 `GpsRepository.updateSatelliteData()` 是否做了 `(constellationType, svid)` 去重
-- 检查 `SkyviewScreen` 的 `items(key = ...)` 是否用了 `constellationType`（Int）而非 `label`（String）
+- 检查 `SatellitesScreen` 的 `items(key = ...)` 是否用了 `constellationType`（Int）而非 `label`（String）
 - 检查 SNR 是否有 NaN — `coerceIn` 对 NaN 无效，需先 `isNaN()` 判断
 
 **3. 在线模式切换后显示"等待网络"**
@@ -424,7 +430,7 @@ cd TelemetryPro
 **4. 地图变形 / 城市标签错位**
 - 检查 `gridStartX` 是否被加了 `% cellW` — 移除它
 - 检查 `latLngToCanvas` 是否被加了 `+ cellW/2` — 移除它
-- 检查 `mapW`/`mapH` 计算是否遵循固定 126:60 宽高比 — 不能用 Canvas 实际宽高直接拉伸
+- 检查 `mapW`/`mapH` 计算是否遵循固定 720:360 宽高比 — 不能用 Canvas 实际宽高直接拉伸
 
 **5. 构建失败：找不到 Java / SDK**
 - `JAVA_HOME` 必须指向 JDK 17（项目路径：`C:/Users/Fox/.workbuddy/android-tools/jdk-17.0.19+10`）
@@ -449,7 +455,7 @@ cd TelemetryPro
    ./gradlew assembleDebug
    ```
 7. **发布流程**：commit → push main → 创建 tag → GitHub API 创建 Release → 上传 APK
-8. **测试要点**：室内（无 fix）+ 室外（有 fix）+ 全屏地图 + Skyview 有卫星时进入
+8. **测试要点**：室内（无 fix）+ 室外（有 fix）+ 地图页缩放平移 + 卫星页有卫星时进入
 
 #### 五、给 AI 维护者的特别指引
 
@@ -464,7 +470,7 @@ cd TelemetryPro
 7. **不要把地图放进 ScrollView**。父组件会拦截单指拖动事件。
 8. **不要升级 Gradle / Kotlin / Compose 版本**除非充分测试。当前组合是验证过的稳定版本。
 9. **修改前先读 `D:/workbuddy/gps/.workbuddy/memory/` 下的日志**，了解历史决策和踩坑记录。
-10. **构建后必须实际安装测试**，不要假设编译通过就等于功能正确。地图手势、Skyview 闪退、网络状态这些问题只在运行时暴露。
+10. **构建后必须实际安装测试**，不要假设编译通过就等于功能正确。地图手势、卫星页闪退、网络状态这些问题只在运行时暴露。
 
 #### 六、数据流详解
 
@@ -507,11 +513,12 @@ UI Screens
 ### 权限
 
 ```xml
-ACCESS_FINE_LOCATION   -- GPS 精确定位
+ACCESS_FINE_LOCATION   -- GNSS 精确定位
 ACCESS_COARSE_LOCATION -- 网络定位（备用）
-FOREGROUND_SERVICE_LOCATION -- 后台持续定位（预留）
-INTERNET               -- osmdroid 首次瓦片下载（离线后缓存）
+ACCESS_NETWORK_STATE   -- 网络可用性检测（在线模式状态显示）
 ```
+
+v1.11 起不再申请 `ACCESS_BACKGROUND_LOCATION` 与 `INTERNET` — 纯前台定位、零网络传输。
 
 ### 许可证
 
@@ -523,36 +530,41 @@ MIT — 详见 [LICENSE](LICENSE)。
 
 ## English
 
-Pure-local, network-free Android app that turns your device into a glass-cockpit instrument cluster. Real-time GNSS data, multi-constellation satellite tracking, and flight mode detection — all rendered in an aviation-grade dark theme.
+Pure-local, network-free Android app that turns your device into a deep-space instrument cluster. Real-time GNSS data, multi-constellation satellite tracking, an offline city-level world map, track recording and backtrack — redesigned against Apple HIG lenses as of v1.11.
 
-### Features
+### Features (v1.11 · five tabs)
 
-#### Dashboard
-- **GNSS coordinates** — latitude/longitude in DD and DMS formats, refreshed every second
-- **Offline map** — osmdroid tile cache shows current position as a glowing dot; no city labels, no network needed
-- **Constellation summary** — per-constellation satellite count, used-in-fix count, best SNR
-- **Barometric altitude** and **ground speed** in km/h
-- **SNR bar graph** — colour-coded by constellation, sorted by signal strength
-- **NMEA log stream** — live scrolling raw sentences from the GPS receiver
+#### Position
+- **GNSS coordinates** — large monospace figures, DD/DMS formats, fix source + time-to-first-fix
+- **Motion panel** — ground speed, altitude, real vertical speed (12 s altitude window + EMA smoothing), accuracy, satellite count
+- **Fix source panel** (collapsible) — A-GNSS assist state, connectivity, heading, cell diagnostics (operator / network type / signal / cell identity)
 
-#### Skyview
-- **Radar scanner** — animated sweep with constellation-coloured satellite dots plotted by elevation/azimuth
-- **Constellation legend** — toggle individual systems on/off
-- **Satellite table** — SVID, constellation, EL/AZ, SNR (dB-Hz), lock status with colour coding
-- **Health summary** — total visible, used in fix, best SNR across all systems
+#### Map — offline flight map
+- **Dot-matrix world map** — 720×360 Mercator grid, rendered fully offline
+- **Nearest major city card** — distance + 8-wind bearing + dashed tie-line on the map; runner-up city chips
+- **209 bilingual cities** (three tiers; anchor cities always labelled, more appear as you zoom)
+- **Graticule** (30° meridians + key parallels, labelled) and heading arrow at the fix
+- **Live track overlay** — see which city you're near, mid-flight
 
-#### Trends
-- **Speed gauge** — circular arc progress indicator with real-time km/h readout
-- **Altitude trend** — line chart of recent elevation history
-- **Vertical speed indicator (VSI)** — climb/descent rate in m/s
-- **Terrain background** — subtle elevation gradient behind charts
+#### Satellites
+- **Constellation overview** — visible/in-fix counts per system, constellation-coloured
+- **SNR bar graph** — strongest satellites, colour-coded
+- **Inventory** — SVID, constellation, EL/AZ, SNR, lock status
+- **Full sorting** — signal / constellation / PRN / elevation × asc/desc, persisted
+
+#### Tracks
+- **Tactical grid map** — recording (amber) / backtrack (green) / reference path (dashed) / waypoint diamonds / off-path ring
+- **Named waypoints** — next-waypoint distance & direction while backtracking
+- **Backtrack mode** — forward/reverse with endpoint-distance check before start; walked/remaining stats
+- **History** — sort by time/distance/duration/name, rename, delete with confirmation
+- **Storage v2** — atomic JSON file, unrestricted names, legacy data auto-migrated
 
 #### Settings
-- **Units** — toggle between metric (km/h, m) and imperial (mph, ft)
-- **Coordinate format** — DD (decimal degrees), DMS (degrees-minutes-seconds), UTM
-- **Altitude reference** — WGS84 ellipsoid or MSL correction
-- **Offline data** — export NMEA logs, clear cached map tiles
-- **Privacy** — all data stays on device, zero network transmission
+- **Real unit system** — speed (km/h / mph / kn), altitude (m / ft), distance (km / mi), applied app-wide and persisted
+- **Coordinate format** — DD / DMS
+- **NMEA logging** — toggles automatically with track recording
+- **Network-assisted fix switch** and language
+- **Privacy** — foreground location only; all data stays on device
 
 #### Flight Mode Detection
 Automatically detects high-speed/high-altitude environments:
@@ -565,31 +577,32 @@ Each GNSS system is identified and colour-coded in every view:
 
 | Constellation | Colour | Hex |
 |:---|:---|:---|
-| **GPS** (USA) | Signal Green | `#78DC77` |
-| **GLONASS** (Russia) | Sky Blue | `#4FC3F7` |
-| **Galileo** (EU) | Lavender Purple | `#CE93D8` |
-| **BeiDou** (China) | Amber Orange | `#FFB74D` |
-| **QZSS** (Japan) | Teal | `#4DB6AC` |
-| **IRNSS** (India) | Rose Pink | `#F48FB1` |
-| **SBAS** | Neutral Grey | `#9E9E9E` |
-| **Unknown** | Dark Grey | `#616161` |
+| **GPS** (USA) | Signal Green | `#52D68F` |
+| **GLONASS** (Russia) | Sky Blue | `#6FB7FF` |
+| **Galileo** (EU) | Lavender Purple | `#C79BEB` |
+| **BeiDou** (China) | Amber Orange | `#FFB454` |
+| **QZSS** (Japan) | Teal | `#4FD1C5` |
+| **IRNSS** (India) | Rose Pink | `#F58FB4` |
+| **SBAS** | Neutral Grey | `#9A9DA3` |
+| **Unknown** | Dark Grey | `#63666B` |
 
 Identified via Android `GnssStatus.getConstellationType()` (API 26+).
 
 ### Dot-Matrix World Map
 
-The dashboard features an embedded interactive world map rendered entirely in a Jetpack Compose `Canvas` — no network, no tile servers, no Google Maps. The map uses a dot-matrix grid with city labels, GPS position marker, and full pinch-zoom/pan gesture support.
+The Map tab features an embedded interactive world map rendered entirely in a Jetpack Compose `Canvas` — no network, no tile servers, no Google Maps. The map uses a dot-matrix grid with tiered city labels, a nearest-city tie-line, GPS position marker, and full pinch-zoom/pan gesture support.
 
-**Pipeline**: Polygon outlines → 126×60 binary grid → run-length-encoded bitmap → Canvas rendering
+**Pipeline** (grid upgraded in v1.8, renderer rewritten in v1.11): Natural Earth 50m land polygons → 720×360 Mercator binary grid (0.5°/cell) → Base64-packed into source → runtime pre-rendered 3×-supersampled `ImageBitmap` (one `drawImage` GPU call per frame)
 
 ```
 ┌──────────────────────────────────────────────────────────────────────┐
-│  1. WorldMapData.kt         2. WorldMapGrid.kt      3. Canvas        │
+│  1. Generator script          2. WorldMapGrid.kt     3. DotMatrixMap │
 │  ┌──────────────────┐      ┌──────────────────┐    ┌──────────────┐ │
-│  │ Simplified        │  →   │ 126×60 bitmap    │ → │ drawPoints() │ │
-│  │ continent polygons│      │ (RLE compressed) │    │ per visible  │ │
-│  │ (7 continents,    │      │ isLand(x,y): bool│    │ grid cell    │ │
-│  │  ~500 vertices)   │      │ generated offline│    │              │ │
+│  │ tools/map/        │  →   │ 720×360 Mercator │ → │ Pre-rendered │ │
+│  │ generate_world_   │      │ Base64 bitmap    │    │ 3× ImageBit- │ │
+│  │ map_v2.js         │      │ isLand(x,y): bool│    │ map + grati- │ │
+│  │ (Natural Earth    │      │ (~0.5°/cell)     │    │ cule/cities/│ │
+│  │  50m polygons)    │      │                  │    │ tie-line    │ │
 │  └──────────────────┘      └──────────────────┘    └──────────────┘ │
 └──────────────────────────────────────────────────────────────────────┘
 ```
@@ -598,44 +611,44 @@ The dashboard features an embedded interactive world map rendered entirely in a 
 
 | Property | Value |
 |:---|:---|
-| Grid dimensions | 126 columns × 60 rows |
-| Projection | Equirectangular (Plate Carrée) |
-| X-axis | -180° (col 0) → +180° (col 125), linear |
-| Y-axis | Mercator transform: `y = 60 × (1 - ln(tan(π/4 + φ/2)) / mercMax) / 2` |
+| Grid dimensions | 720 columns × 360 rows (0.5°/cell, ~55 km precision) |
+| Projection | Mercator (Web-Mercator variant) |
+| Latitude span | +85°N to −60°S (Antarctica removed to increase density) |
+| X-axis | −180° (col 0) → +180° (col 719), linear |
+| Y-axis | Mercator transform; row latitudes derived via `inverseMercatorLat` in the generator |
 | Cell shape | Square: `cellW == cellH` guaranteed by fixed aspect ratio |
-| Canvas fit | 126:60 letterbox — pad shorter axis, never stretch |
+| Canvas fit | 720:360 letterbox — pad shorter axis, never stretch |
 
-The Y-axis uses a Mercator projection to correct polar distortion inherent in equirectangular maps. Latitudes are clamped to ±85° to prevent the singularities at the poles, then mapped through the inverse Gudermannian function: `yMerc = ln(tan(π/4 + φ/2))`. The result is normalized to the 0–60 grid range, producing a visually familiar world map where Greenland and Antarctica appear proportionally sized.
+The Y-axis uses a Mercator projection to correct polar distortion inherent in equirectangular maps. Latitudes are clamped to ±85° to prevent the singularities at the poles, then mapped through the inverse Gudermannian function: `yMerc = ln(tan(π/4 + φ/2))`. The generator fills polygons per-row using `inverseMercatorLat`, so the grid and the runtime projection agree exactly.
 
 #### Fixed Aspect Ratio & Letterbox
 
-The map enforces a strict 126:60 (2.1:1) aspect ratio regardless of the available canvas space:
+The map enforces a strict 720:360 (2:1) aspect ratio regardless of the available canvas space:
 
 ```
 If canvasAspect > worldAspect (wide screen):
   → Fit to canvas height, letterbox horizontally
-  → mapH = canvasH × scale, mapW = mapH × 2.1
+  → mapH = canvasH × scale, mapW = mapH × 2.0
 
 If canvasAspect < worldAspect (tall screen):
   → Fit to canvas width, letterbox vertically
-  → mapW = canvasW × scale, mapH = mapW / 2.1
+  → mapW = canvasW × scale, mapH = mapW / 2.0
 
 Grid cell size:
-  cellW = mapW / 126, cellH = mapH / 60
-  Since mapW/mapH = 126/60 → cellW == cellH (square cells)
+  cellW = mapW / 720, cellH = mapH / 360
+  Since mapW/mapH = 720/360 → cellW == cellH (square cells)
 ```
 
 The letterbox region acts as a natural viewport — the map content is perfectly centered, with extra space rendered as the background color. This is the root fix for the "map distortion" issue that plagued earlier versions.
 
 #### GPS Position Marker
 
-When a GNSS fix is acquired, the user's position is drawn on the map with a distinctive glowing crosshair:
+When a GNSS fix is acquired, the user's position is drawn as an amber instrument dot (v1.11 visual language):
 
-- **Outer pulse ring** — 12px radius, Primary colour at 35% alpha
-- **Mid ring** — 5px solid Primary
-- **Core dot** — 2.5px PrimaryFixed (opaque)
-- **Crosshair** — 20px lines in cardinal directions, 60% alpha
-- **Coordinate label** — `lat, lon` in monospace font, scale-adaptive size (7–12sp)
+- **Halo** — 11px radius, amber Accent at low alpha
+- **Solid dot** — 5.5px Accent
+- **Core** — small background-coloured punch-out for a ring look
+- **Heading arrow** — wing-shaped arrow when speed and bearing are valid
 
 Position is mapped from WGS84 coordinates to canvas pixel coordinates through the same Mercator grid transform used for all map elements.
 
@@ -666,7 +679,7 @@ Position is mapped from WGS84 coordinates to canvas pixel coordinates through th
 │  │              │    │      - offset)         │        │
 │  └─────────────┘    └──────────────────────┘        │
 │                                                     │
-│  Scale range: 0.5× – 5.0×                           │
+│  Scale range: 0.6× – 24×                           │
 └────────────────────────────────────────────────────┘
 ```
 
@@ -679,18 +692,20 @@ On first draw, the map centers on the user's GPS position:
 - **No fix** → fallback to China center (35°N, 105°E)
 - The `centeredOnFix` flag ensures centering executes exactly once per fix acquisition — subsequent pans are user-controlled
 
-#### City Labels (210 Cities)
+#### City Labels (209 Cities · Three Tiers)
 
-City markers appear in two visual layers, both scale-dependent:
+City markers appear in three visual tiers (redone in v1.11), drawn in map-specific greys and expanding with zoom:
 
-| Scale | Visibility |
-|:---|:---|
-| < 0.8× | Hidden (prevents clutter) |
-| 0.8× – 1.0× | Faint hollow circles only (30% alpha) |
-| 1.0× – 2.0× | Hollow circles (50% alpha) |
-| ≥ 2.0× | Circles + city name labels at 70% alpha, adaptive font size |
+| Tier | Count | Description | Label visible |
+|:---|:---|:---|:---|
+| Tier 1 anchors | ~40 | Beijing/Shanghai/Tokyo/London/NYC/Sydney… | Always |
+| Tier 2 major | ~130 | Provincial & regional capitals | Scale ≥ 1.7× |
+| Tier 3 fill | ~40 | Secondary cities | Scale ≥ 4× |
 
-Label font size scales inversely with zoom: `(9 / scale).coerceIn(6sp, 11sp)` — labels shrink when zoomed out to prevent overlap, and grow when zoomed in for readability. Labels are vertically offset by 4px below the marker circle, horizontally centered.
+- City names are **bilingual (Chinese/English)** and follow the app language (`City.displayName(isZh)`)
+- The **nearest major city** gets an InfoBlue dashed tie-line to the current position; the card shows distance + 8-wind bearing
+- Labels are rendered with `drawText()` using the Compose `TextMeasurer` — no `BasicText` composable overhead per label
+- Visibility is gated by both scale threshold and canvas bounds (culled outside the margin)
 
 Coverage by region:
 
@@ -709,45 +724,32 @@ Coverage by region:
 | South America | 16 | São Paulo, Buenos Aires, Lima, Quito, La Paz… |
 | Oceania | 13 | Sydney, Melbourne, Auckland, Darwin, Honolulu… |
 
-City labels are rendered with `drawText()` using the Compose `TextMeasurer` — no `BasicText` composable overhead per label. Visibility is gated by both scale threshold and canvas bounds (culled if outside ±50px margin).
+#### Recorded Track Overlay
 
-#### Track Recording Path
-
-When the user records a track (via Settings → Track Recording), waypoints are drawn as:
-- **Path line** — Secondary (signal green) at 50% alpha, 1.5px stroke
-- **Start marker** — 4px filled circle, 80% alpha
-- **End marker** — 4px filled circle, PrimaryFixed (opaque safety yellow)
-
-#### Full-Screen Map
-
-Tapping the ⛶ button on the dashboard opens `FullscreenMapScreen`:
-- Forces **sensor landscape** orientation (`SCREEN_ORIENTATION_SENSOR_LANDSCAPE`)
-- Hides all UI chrome: title bar, pinch hint, rounded borders
-- `DotMatrixMap(isFullscreen = true)` renders a bare full-canvas map
-- Exits by back gesture or system back button, restoring portrait
-
-The full-screen variant reuses the identical `DotMatrixMap` composable — only the modifier and chrome differ, ensuring visual consistency.
+While recording (Tracks tab), the path overlays the world map in amber (MapTrack) — sharing the same projection as land, cities and the tie-line, so a whole flight can be reviewed mid-air.
 
 #### Data Files
 
-| File | Size | Role |
-|:---|:---|:---|
-| `WorldMapData.kt` | ~580 lines | 7 continent polygon outlines + 210 city coordinates |
-| `WorldMapGrid.kt` | ~120 lines | 126×60 RLE bitmap: `isLand(col, row)` for fast cell lookup |
-| `DotMatrixMap.kt` | ~335 lines | Canvas composable: projection, rendering, gesture handling |
+| File | Role |
+|:---|:---|
+| `WorldMapGrid.kt` | 720×360 Base64 land bitmap: `isLand(col, row)` fast lookup (generated — do not hand-edit) |
+| `WorldMapProjection.kt` | Mercator forward/inverse (`longitudeToGridX` / `mercatorY` / `inverseMercatorLat`) |
+| `WorldMapCities.kt` | 209 bilingual city coordinates + `nearestCities()` query |
+| `DotMatrixMap.kt` | Canvas composable: 3×-supersampled bitmap, graticule, tiered cities, tie-line, track, gestures |
 
 ### Architecture
 
 ```
 ┌─────────────────────────────────────────────────────┐
 │                   Jetpack Compose UI                  │
-│  ┌──────────┐ ┌──────────┐ ┌──────────┐ ┌────────┐ │
-│  │Dashboard │ │ Skyview  │ │  Trends  │ │Settings│ │
-│  └────┬─────┘ └────┬─────┘ └────┬─────┘ └───┬────┘ │
-│       └─────────────┴────────────┴───────────┘       │
+│  ┌────────┐ ┌────────┐ ┌────────┐ ┌────────┐ ┌────────┐ │
+│  │Position│ │  Map   │ │ Satell.│ │ Tracks │ │Settings│ │
+│  └───┬────┘ └───┬────┘ └───┬────┘ └───┬────┘ └───┬────┘ │
+│      └──────────┴──────────┴─────────┴──────────┘       │
 │                         │                            │
 │              GpsViewModel (shared)                    │
 │              LocationState StateFlow                  │
+│         + unit/sort prefs (persisted)                 │
 ├──────────────────────┼──────────────────────────────┤
 │               GpsRepository                          │
 │  ┌──────────────────┼──────────────────────────┐    │
@@ -759,11 +761,13 @@ The full-screen variant reuses the identical `DotMatrixMap` composable — only 
 │  │  └──────────┘ └──────────┘ └────────────┘  │    │
 │  └────────────────────────────────────────────┘    │
 ├──────────────────────────────────────────────────────┤
+│        TrackRepository (JSON persistence v2)         │
+├──────────────────────────────────────────────────────┤
 │                  Android GNSS HAL                     │
 └──────────────────────────────────────────────────────┘
 ```
 
-**MVVM + StateFlow** — Single `GpsViewModel` shared across all screens. `LocationState` data class consumed by every view. `WhileSubscribed(5000)` keeps GPS alive for 5s after last observer disappears.
+**MVVM + StateFlow** — Single `GpsViewModel` shared across all five tabs. `LocationState` data class consumed by every view. `WhileSubscribed(5000)` keeps GPS alive for 5s after last observer disappears.
 
 **No Google Play Services** — Uses only `android.location.LocationManager`. Works on AOSP/non-Google devices, zero network dependency.
 
@@ -780,39 +784,49 @@ TelemetryPro/
 │       │   ├── MainActivity.kt          # Entry point, nav host
 │       │   ├── data/
 │       │   │   ├── Constellation.kt     # 8-system enum + colour map
-│       │   │   ├── GpsRepository.kt     # LocationManager wrapper
+│       │   │   ├── GpsRepository.kt     # LocationManager wrapper + VSI
 │       │   │   ├── LocationState.kt     # UI state data class
-│       │   │   └── SatelliteInfo.kt     # Satellite + stats models
+│       │   │   ├── SatelliteInfo.kt     # Satellite + stats models
+│       │   │   ├── TrackSession.kt      # Track/waypoint models
+│       │   │   ├── TrackRepository.kt   # Track store v2 (atomic JSON)
+│       │   │   ├── GeoUtils.kt          # Haversine/bearing/DMS helpers
+│       │   │   └── Units.kt             # Unit enums + conversions
 │       │   ├── viewmodel/
-│       │   │   └── GpsViewModel.kt      # Shared ViewModel
+│       │   │   └── GpsViewModel.kt      # Shared ViewModel + prefs
 │       │   └── ui/
-│       │       ├── theme/               # Astra Precision design tokens
+│       │       ├── theme/               # Deep-Space Instrument design tokens
 │       │       ├── components/          # Reusable widgets
 │       │       ├── map/                 # Dot-matrix world map
-│       │       │   ├── DotMatrixMap.kt   # Canvas + gestures + projection
-│       │       │   ├── WorldMapData.kt   # 7 continents + 210 cities
-│       │       │   └── WorldMapGrid.kt   # 126×60 RLE land bitmap
-│       │       └── screens/             # 5 screens
+│       │       │   ├── DotMatrixMap.kt   # Canvas + gestures + tiered cities
+│       │       │   ├── WorldMapCities.kt # 209 bilingual cities
+│       │       │   ├── WorldMapGrid.kt   # 720×360 Base64 land bitmap (generated)
+│       │       │   └── WorldMapProjection.kt # Mercator forward/inverse
+│       │       └── screens/             # Position/Map/Satellites/Tracks/Settings
 │       └── res/
+├── tools/map/generate_world_map_v2.js   # map bitmap generator
 ├── build.gradle.kts
 ├── settings.gradle.kts
 └── README.md
 ```
 
-### Design System — Astra Precision
+### Design System — Deep-Space Instrument (v1.11)
+
+Redesigned against Apple HIG lenses: dark-only identity, layered surfaces, a single accent, monospace for every measurement.
 
 | Role | Colour | Usage |
 |:---|:---|:---|
-| Background | `#131313` | Deep charcoal void |
-| Surface | `#201F1F` | Card tiles |
-| Primary (Safety Yellow) | `#FFD700` | Fix status, critical data |
-| Secondary (Signal Green) | `#78DC77` | Health, locked satellites |
-| Tertiary (Atmospheric Blue) | `#2196F3` | Auxiliary data |
-| On-Surface | `#E5E2E1` | Primary text |
+| Background | `#0B0C0E` | Page base |
+| Surfaces | `#141519` → `#1B1D22` → `#24262C` | Three card layers, hairline `#2A2D33` |
+| Accent (Amber) | `#FFC94A` | Selection, key values, map fix dot (OnAccent `#221A00`) |
+| Success Green | `#52D68F` | 3D fix, locked satellites, backtrack trail |
+| Warning Amber | `#FFB454` | Searching, flight hints |
+| Error Red | `#FF5A5F` | Stop buttons, off-path, delete |
+| Info Blue | `#7DB1FF` | City tie-line, descent |
+| Text | `#EFEFF1` / `#A2A4AA` / `#7A7C83` | Primary / secondary / tertiary |
 
-**Fonts**: JetBrains Mono (data values — anti-jitter monospace) + Inter (labels, navigation)
+**Fonts**: system Monospace (data values — anti-jitter) + system Sans (labels, navigation); data scale 13/16/22/30/40sp, chrome 11–24sp.
 
-**Effects**: 12px glow (LED/CRT phosphor simulation), breathing status pip, tonal depth layers
+**Effects**: only the active status pip breathes (1400 ms) — restraint is the point; the instrument feel comes from typography and whitespace, not glow.
 
 ### Build
 
@@ -829,16 +843,17 @@ cd TelemetryPro
 | Min SDK | 26 (Android 8.0) |
 | Target SDK | 34 |
 | Gradle | 8.2 |
-| osmdroid | 6.1.18 |
+
+Zero third-party UI/map dependencies — world map, grid map and charts are all hand-drawn Canvas.
 
 ### Development Notes
 
-1. **Theme as Code** — Astra Precision design tokens ported 1:1 into `Color.kt`, `Type.kt`, `Shape.kt`. Every new screen automatically inherits the aviation aesthetic.
-2. **Font Hosting** — JetBrains Mono + Inter bundled as Android `font` resources; works offline from first launch (unlike the HTML prototype's Google Fonts CDN).
-3. **osmdroid over Google Maps** — No Play Services dependency, configurable disk cache, labels disabled for pure position display.
+1. **Theme as Code** — Deep-Space Instrument tokens live 1:1 in `Color.kt`, `Type.kt`, `Shape.kt`. Every new screen automatically inherits the visual language.
+2. **System fonts over bundled fonts** — v1.11 switched to system Monospace/Sans: zero APK cost, follows system accessibility settings, monospacing guaranteed by the platform.
+3. **Hand-drawn dot map instead of any map SDK** — no Play Services, no tiles, no network; the 3×-supersampled pre-rendered bitmap keeps pan/zoom at one `drawImage` GPU call per frame.
 4. **GnssStatus.Callback over GpsStatus.Listener** — Modern API (24+) enables `getConstellationType()` for 8-system differentiation, plus `hasAlmanacData()`/`hasEphemerisData()` per satellite.
-5. **Single ViewModel** — Four screens share one GPS data source; lifecycle managed in `MainActivity` not per-screen. Tab switching doesn't restart the GNSS engine.
-6. **Speed Noise** — `Location.getSpeed()` returns m/s with low-velocity jitter. Raw readings displayed; future improvement: exponential moving average filter.
+5. **Single ViewModel** — Five tabs share one GPS data source; lifecycle managed in `MainActivity` not per-screen. Tab switching doesn't restart the GNSS engine.
+6. **Speed Noise** — `Location.getSpeed()` returns m/s with low-velocity jitter. Raw readings displayed; vertical speed is already smoothed via a 12 s window + EMA.
 7. **Build on Bare JDK** — No Android Studio required. Key: `local.properties` → SDK root, `ANDROID_HOME` env, `gradle.properties` → `android.useAndroidX=true`.
 8. **Dot-Matrix Map Gesture Evolution** — The map gesture system evolved through 4 iterations: v1.4.2 removed the map from a ScrollView (to stop the parent intercepting touch events); v1.6.1 attempted manual `awaitPointerEventScope` low-level handling (abandoned — `awaitEachGesture` unavailable in Compose 1.5.x); v1.6.2 implemented anchored zoom but missed `mapLeft` compensation (causing top-left drift); v1.6.4 returned to `detectTransformGestures` and added full letterbox offset compensation, resolving all interaction bugs.
 9. **Negative Modulo Gotcha** — Kotlin's `%` operator returns negative values for negative operands (unlike Python/math). This caused the map grid to shift by exactly 48 columns in v1.6.3. Removing the modulo entirely and using raw offset values was the simplest fix.
@@ -879,7 +894,7 @@ cd TelemetryPro
 ```
 
 **Key Design Principles**:
-- **Single ViewModel**: All four screens share `GpsViewModel`, lifecycle bound to `MainActivity`. Tab switches don't restart GNSS.
+- **Single ViewModel**: All five screens share `GpsViewModel`, lifecycle bound to `MainActivity`. Tab switches don't restart GNSS.
 - **Single State Flow**: `LocationState` is the only UI state source. Add fields directly to the data class; UI reads via `state.xxx`.
 - **Zero Network Dependency**: Except online mode (AGPS assist), all features work offline. Map is fully self-rendered, no tile downloads.
 
@@ -893,13 +908,13 @@ The following code took multiple debug iterations to stabilize. **Understand the
 | `DotMatrixMap.kt` `gridStartX` | `val gridStartX = mapLeft + offsetX` (**no modulo**) | v1.6.3 used `% cellW` causing negative-modulo bug, shifting grid 48 columns. Kotlin `%` returns negative for negative operands, unlike Python. **Never add modulo back**. |
 | `DotMatrixMap.kt` `latLngToCanvas` | `gridStartX + gx * cellW` (**no +cellW/2**) | v1.7.1 removed the extra half-cell offset. `gx` is a continuous coordinate; adding half a cell misaligns city labels with land dots, especially in fullscreen. |
 | `DotMatrixMap.kt` `centeredOnFix` | Centers once on first fix, then user-controlled | If offset resets on every fix, user pans get instantly overridden. `centeredOnFix` ensures "center exactly once" semantics. |
-| `DotMatrixMap.kt` fixed aspect | `worldAspect = 126f / 60f` + letterbox | If stretched to actual canvas dimensions in landscape fullscreen, the map distorts. Fixed 2.1:1 + letterbox is the only correct approach. |
+| `DotMatrixMap.kt` fixed aspect | `worldAspect = 720f / 360f` + letterbox | If stretched to actual canvas dimensions in landscape fullscreen, the map distorts. Fixed 2:1 + letterbox is the only correct approach. |
 | `GpsRepository.kt` satellite dedup | `satMap[constellationType to svid] = info` | Some devices report the same satellite as UNKNOWN + real constellation. Without dedup, LazyColumn key collision crashes (v1.6.4 crash root cause). |
-| `SkyviewScreen.kt` LazyColumn key | `key = { "${it.constellation.constellationType}_${it.svid}" }` | Must use `constellationType` (Int), not `label` (String). UNKNOWN constellation has cross-system svid overlaps. **Never use label + svid**. |
+| `SatellitesScreen.kt` LazyColumn key | `key = { "${it.constellation.constellationType}_${it.svid}" }` | Must use `constellationType` (Int), not `label` (String). UNKNOWN constellation has cross-system svid overlaps. **Never use label + svid**. |
 | `GpsViewModel.kt` network monitor | `registerDefaultNetworkCallback` + `checkNetworkImmediate()` | v1.6.2 used `registerNetworkCallback(NetworkRequest)` — callbacks didn't fire on some devices. `registerDefaultNetworkCallback` is more reliable; pair with active query to avoid races. |
 | `GpsRepository.kt` NaN sanitization | `status.getCn0DbHz(i).let { if (it.isNaN() \|\| it < 0) 0f else it }` | `getCn0DbHz` returns NaN when a satellite has no signal. `coerceIn` is a no-op on NaN, causing SNR bar and avgSnr calculation errors. |
-| `WorldMapGrid.kt` RLE bitmap | `bitmap: ByteArray` + `isLand(x, y)` | This is a pre-generated 126×60 land bitmap. **Do not hand-edit bytes**. Regenerate via script if coastlines need updating. |
-| `FullscreenMapScreen.kt` landscape | `requestedOrientation = SCREEN_ORIENTATION_SENSOR_LANDSCAPE` | Fullscreen map must be landscape, otherwise dot layout scrambles. `DisposableEffect` restores `UNSPECIFIED` on exit. |
+| `WorldMapGrid.kt` Base64 bitmap | `bitmap: ByteArray` + `isLand(x, y)` | This is a pre-generated 720×360 land bitmap. **Do not hand-edit bytes**. Regenerate via `tools/map/generate_world_map_v2.js` if coastlines need updating. |
+| ~~`FullscreenMapScreen.kt` landscape~~ | Removed in v1.11 | Fullscreen map mode was removed with the five-tab IA rework; the Map tab is itself full-bleed. |
 
 #### 3. Common Issues & Troubleshooting
 
@@ -908,9 +923,9 @@ The following code took multiple debug iterations to stabilize. **Understand the
 - Check if `detectTransformGestures` was replaced with manual `awaitPointerEventScope` — the latter is extremely error-prone in Compose 1.5.x, **always use the native API**
 - Check if anchored zoom formula includes `oldLeft`/`newLeft` — omission causes top-left drift
 
-**2. Skyview crashes on entry**
+**2. Satellites screen crashes on entry**
 - 99% of the time, LazyColumn keys are not unique. Check `GpsRepository.updateSatelliteData()` for `(constellationType, svid)` dedup
-- Check `SkyviewScreen` `items(key = ...)` uses `constellationType` (Int), not `label` (String)
+- Check `SatellitesScreen` `items(key = ...)` uses `constellationType` (Int), not `label` (String)
 - Check for NaN SNR — `coerceIn` is a no-op on NaN; must check `isNaN()` first
 
 **3. Online mode shows "waiting for network" after toggle**
@@ -921,7 +936,7 @@ The following code took multiple debug iterations to stabilize. **Understand the
 **4. Map distortion / city label misalignment**
 - Check if `gridStartX` has `% cellW` added — remove it
 - Check if `latLngToCanvas` has `+ cellW/2` added — remove it
-- Check `mapW`/`mapH` follows fixed 126:60 aspect ratio — don't stretch to actual canvas dims
+- Check `mapW`/`mapH` follows fixed 720:360 aspect ratio — don't stretch to actual canvas dims
 
 **5. Build failure: Java / SDK not found**
 - `JAVA_HOME` must point to JDK 17 (path: `C:/Users/Fox/.workbuddy/android-tools/jdk-17.0.19+10`)
@@ -946,7 +961,7 @@ The following code took multiple debug iterations to stabilize. **Understand the
    ./gradlew assembleDebug
    ```
 7. **Release flow**: commit → push main → create tag → GitHub API create Release → upload APK
-8. **Testing checklist**: indoor (no fix) + outdoor (with fix) + fullscreen map + enter Skyview with satellites
+8. **Testing checklist**: indoor (no fix) + outdoor (with fix) + Map tab pan/zoom + enter Satellites with satellites visible
 
 #### 5. Special Guidance for AI Maintainers
 
@@ -961,7 +976,7 @@ The following code took multiple debug iterations to stabilize. **Understand the
 7. **Do NOT put the map inside a ScrollView**. Parent components intercept single-finger drag events.
 8. **Do NOT upgrade Gradle / Kotlin / Compose versions** without thorough testing. The current combo is verified stable.
 9. **Read `D:/workbuddy/gps/.workbuddy/memory/` logs before modifying** to understand historical decisions and pitfalls.
-10. **Always install and test after building** — compilation success ≠ functional correctness. Map gestures, Skyview crashes, and network status issues only manifest at runtime.
+10. **Always install and test after building** — compilation success ≠ functional correctness. Map gestures, Satellites crashes, and network status issues only manifest at runtime.
 
 #### 6. Data Flow Detail
 
@@ -1194,11 +1209,12 @@ This section documents non-trivial problems encountered during development and t
 ### Permissions
 
 ```xml
-ACCESS_FINE_LOCATION   -- GPS coordinates
+ACCESS_FINE_LOCATION   -- GNSS coordinates
 ACCESS_COARSE_LOCATION -- fallback
-FOREGROUND_SERVICE_LOCATION -- future background logging
-INTERNET               -- osmdroid initial tile download (cached offline after)
+ACCESS_NETWORK_STATE   -- network availability (online-mode status)
 ```
+
+As of v1.11, neither `ACCESS_BACKGROUND_LOCATION` nor `INTERNET` is requested — foreground-only, zero network transmission.
 
 ### License
 
