@@ -1021,6 +1021,16 @@ UI Screens
 
 
 
+#### v1.11.1 (2026-12-23)
+
+- **底部导航选中标识强化**: 选中页签琥珀底亮片 + 实心图标 + 加粗亮色文字，未选中保持灰阶 — 一眼可辨当前功能页
+- **世界地图定位信标**: 我的位置改为呼吸脉冲琥珀信标（扩散光圈 + 白色热核），在密集点阵中一眼锁定；航向箭头同步加大
+
+#### v1.11.1 (2026-12-23)
+
+- **Bottom-nav selection made unmistakable**: selected tab = bright amber pill + filled icon + bold label; unselected stays dim grey
+- **World-map position beacon**: my location is now a breathing amber beacon (expanding halo + white hot core) that pops against the dot matrix; heading arrow enlarged to match
+
 #### v1.11.0 (2026-12-23)
 
 - **全面重构**: UI 按 Apple HIG 视觉规范重设计 — 深空仪器主题（分层表面 + 单一琥珀强调色 + 等宽字体数据），信息架构重组为 位置 / 地图 / 卫星 / 轨迹 / 设置 五页

@@ -3,6 +3,11 @@ package com.telemetrypro.app.ui.map
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTransformGestures
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -84,6 +89,14 @@ fun DotMatrixMap(
 
     val textMeasurer = rememberTextMeasurer()
     val labelStyle = TextStyle(fontSize = 10.sp, color = TextSecondary)
+
+    // Breathing beacon phase — drives the position-marker halo.
+    val pulse by rememberInfiniteTransition(label = "fixPulse").animateFloat(
+        initialValue = 0f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(tween(1300, easing = LinearEasing)),
+        label = "fixPulseAnim"
+    )
 
     // Pre-rendered land dots — one bitmap, one GPU call per frame.
     val mapBitmap = remember(gridWidth, gridHeight) {
@@ -275,29 +288,30 @@ fun DotMatrixMap(
                     drawCircle(InfoBlue, 5f, to, style = Stroke(1.5f))
                 }
 
-                // ---- Position marker ----
+                // ---- Position marker: pulsing amber beacon with hot white core ----
                 if (isFixed && latitude != 0.0 && longitude != 0.0) {
                     val pos = latLngToCanvas(latitude, longitude)
 
-                    // Accuracy halo
-                    drawCircle(Accent.copy(alpha = 0.16f), 11f, pos)
-                    drawCircle(Accent, 5.5f, pos)
-                    drawCircle(AppBackground, 2f, pos)
+                    // Breathing beacon — the one thing your eye lands on.
+                    val pulseR = 12f + 14f * pulse
+                    drawCircle(Accent.copy(alpha = (0.38f * (1f - pulse)).coerceAtLeast(0.06f)), pulseR, pos)
+                    drawCircle(Accent.copy(alpha = 0.22f), 15f, pos)
+                    drawCircle(Accent, 7f, pos)
+                    drawCircle(Color.White, 2.6f, pos)
 
                     // Heading arrow when actually moving
                     if (hasBearing) {
                         val rad = Math.toRadians(bearing.toDouble())
-                        val tip = Offset(pos.x + 15f * sin(rad).toFloat(), pos.y - 15f * cos(rad).toFloat())
-                        val wing = 4.5f
+                        val tip = Offset(pos.x + 18f * sin(rad).toFloat(), pos.y - 18f * cos(rad).toFloat())
                         val a1 = rad + Math.PI * 0.82
                         val a2 = rad - Math.PI * 0.82
                         val arrow = Path().apply {
                             moveTo(tip.x, tip.y)
-                            lineTo(tip.x - 9f * sin(a1).toFloat(), tip.y + 9f * cos(a1).toFloat())
-                            lineTo(tip.x - 9f * sin(a2).toFloat(), tip.y + 9f * cos(a2).toFloat())
+                            lineTo(tip.x - 10f * sin(a1).toFloat(), tip.y + 10f * cos(a1).toFloat())
+                            lineTo(tip.x - 10f * sin(a2).toFloat(), tip.y + 10f * cos(a2).toFloat())
                             close()
                         }
-                        drawPath(arrow, Accent.copy(alpha = 0.9f))
+                        drawPath(arrow, Accent.copy(alpha = 0.95f))
                     }
                 }
             } catch (_: Exception) {

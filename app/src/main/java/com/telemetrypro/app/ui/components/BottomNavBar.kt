@@ -20,13 +20,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.telemetrypro.app.R
 import com.telemetrypro.app.ui.theme.Accent
 import com.telemetrypro.app.ui.theme.AppSurface
 import com.telemetrypro.app.ui.theme.Caption
 import com.telemetrypro.app.ui.theme.TextPrimary
-import com.telemetrypro.app.ui.theme.TextTertiary
+import com.telemetrypro.app.ui.theme.TextSecondary
 
 enum class AppTab(
     val labelRes: Int,
@@ -40,7 +41,8 @@ enum class AppTab(
     SETTINGS(R.string.nav_settings, Icons.Outlined.Settings, Icons.Filled.Settings)
 }
 
-/** Material 3 bottom navigation — five tabs, filled icons when active. */
+/** Material 3 bottom navigation — five tabs. The selected tab is unmistakable:
+ *  amber pill + filled icon + bold bright label; unselected stays dim grey. */
 @Composable
 fun BottomNavBar(
     selectedTab: AppTab,
@@ -61,18 +63,19 @@ fun BottomNavBar(
                     Icon(
                         imageVector = if (selected) tab.activeIcon else tab.icon,
                         contentDescription = stringResource(tab.labelRes),
-                        tint = if (selected) Accent else TextTertiary
+                        tint = if (selected) Accent else TextSecondary
                     )
                 },
                 label = {
                     Text(
                         text = stringResource(tab.labelRes),
                         style = Caption,
-                        color = if (selected) TextPrimary else TextTertiary
+                        color = if (selected) TextPrimary else TextSecondary,
+                        fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal
                     )
                 },
                 colors = NavigationBarItemDefaults.colors(
-                    indicatorColor = Accent.copy(alpha = 0.16f)
+                    indicatorColor = Accent.copy(alpha = 0.28f)
                 )
             )
         }
