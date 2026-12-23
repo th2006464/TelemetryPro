@@ -1,5 +1,6 @@
 package com.telemetrypro.app.ui.map
 
+import android.util.Log
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTransformGestures
@@ -23,6 +24,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Canvas as GraphicsCanvas
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
@@ -32,9 +34,11 @@ import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
@@ -56,6 +60,7 @@ import kotlin.math.cos
 import kotlin.math.roundToInt
 import kotlin.math.sin
 import kotlin.math.sqrt
+import java.util.concurrent.atomic.AtomicBoolean
 
 /**
  * Offline dot-matrix world map. Mercator grid 720×360 (+85N…−60S),
@@ -89,6 +94,18 @@ fun DotMatrixMap(
 
     val textMeasurer = rememberTextMeasurer()
     val labelStyle = TextStyle(fontSize = 10.sp, color = TextSecondary)
+
+    // A label's layout depends only on its text: measure once, reuse on every frame
+    val labelLayouts = remember { HashMap<String, TextLayoutResult>() }
+    // Labels claim space in tier order; both lists are rebuilt on every frame
+    val citiesByTier = remember { WorldMapCities.majorCities.sortedBy { it.tier } }
+    val placedLabels = remember { ArrayList<Rect>(64) }
+    // Degree tags wait here until the city names have claimed their space
+    val graticuleRects = remember { ArrayList<Rect>(8) }
+    val graticuleLayouts = remember { ArrayList<TextLayoutResult>(8) }
+
+    // Flipped by the draw's catch block so a failure is logged once, not on every frame
+    val drawFailureLogged = remember { AtomicBoolean(false) }
 
     // Breathing beacon phase — drives the position-marker halo.
     val pulse by rememberInfiniteTransition(label = "fixPulse").animateFloat(
@@ -199,6 +216,21 @@ fun DotMatrixMap(
                     return Offset(gridStartX + gx * cellW, gridStartY + gy * cellH)
                 }
 
+                fun labelLayout(text: String): TextLayoutResult = labelLayouts.getOrPut(text) {
+                    textMeasurer.measure(text, labelStyle, constraints = Constraints())
+                }
+
+                val labelGap = 1.5.dp.toPx()
+
+                // One label per spot: claims the space and returns true only when it was free.
+                // Boxes are stored inflated, so two labels keep at least 2 * labelGap apart.
+                fun claimLabel(left: Float, top: Float, tl: TextLayoutResult): Boolean {
+                    val box = Rect(left, top, left + tl.size.width, top + tl.size.height).inflate(labelGap)
+                    val free = placedLabels.none { it.overlaps(box) }
+                    if (free) placedLabels.add(box)
+                    return free
+                }
+
                 // ---- Land ----
                 drawImage(
                     image = mapBitmap,
@@ -207,17 +239,29 @@ fun DotMatrixMap(
                 )
 
                 // ---- Graticule: meridians every 30°, key parallels ----
+                // The lines go down now; their degree tags are only collected here
+                // and drawn after the cities, because the tags sit on the map's
+                // top-left edge while city names roam with pan and zoom.
+                graticuleRects.clear()
+                graticuleLayouts.clear()
                 if (scale >= 0.9f) {
                     val graticuleAlpha = (0.5f + (scale - 0.9f) * 0.25f).coerceAtMost(0.8f)
-                    val gColor = MapGraticule.copy(alpha = graticuleAlpha + 0.4f)
+                    // Color.copy throws above 1f alpha; unclamped this hit 1.2f for scale > 1.3
+                    val gColor = MapGraticule.copy(alpha = (graticuleAlpha + 0.4f).coerceAtMost(1f))
                     for (lng in -150..150 step 30) {
                         val x = gridStartX + WorldMapProjection.longitudeToGridX(lng.toDouble(), gridWidth) * cellW
                         if (x >= 0f && x <= canvasW) {
                             drawLine(gColor, Offset(x, gridStartY), Offset(x, gridStartY + mapH), 1f)
                             if (scale >= 1.4f) {
-                                val label = if (lng == 0) "0°" else "${if (lng > 0) "$lng°E" else "${-lng}°W"}"
-                                val tl = textMeasurer.measure(label, labelStyle)
-                                drawText(tl, topLeft = Offset(x + 3f, gridStartY.coerceIn(0f, canvasH - 14f)))
+                                val tl = labelLayout(
+                                    if (lng == 0) "0°" else "${if (lng > 0) "$lng°E" else "${-lng}°W"}"
+                                )
+                                val left = x + 3f
+                                val top = gridStartY.coerceIn(0f, canvasH - 14f)
+                                graticuleRects.add(
+                                    Rect(left, top, left + tl.size.width, top + tl.size.height).inflate(labelGap)
+                                )
+                                graticuleLayouts.add(tl)
                             }
                         }
                     }
@@ -226,11 +270,17 @@ fun DotMatrixMap(
                         if (y >= 0f && y <= canvasH) {
                             drawLine(gColor, Offset(gridStartX, y), Offset(gridStartX + mapW, y), 1f)
                             if (scale >= 1.4f) {
-                                val label = when (lat) {
-                                    0 -> "0°"; 30 -> "30°N"; 60 -> "60°N"; else -> "${-lat}°S"
-                                }
-                                val tl = textMeasurer.measure(label, labelStyle)
-                                drawText(tl, topLeft = Offset(gridStartX.coerceIn(0f, canvasW - 30f), y + 2f))
+                                val tl = labelLayout(
+                                    when (lat) {
+                                        0 -> "0°"; 30 -> "30°N"; 60 -> "60°N"; else -> "${-lat}°S"
+                                    }
+                                )
+                                val left = gridStartX.coerceIn(0f, canvasW - 30f)
+                                val top = y + 2f
+                                graticuleRects.add(
+                                    Rect(left, top, left + tl.size.width, top + tl.size.height).inflate(labelGap)
+                                )
+                                graticuleLayouts.add(tl)
                             }
                         }
                     }
@@ -249,14 +299,24 @@ fun DotMatrixMap(
                     drawPath(trackPath, MapTrack.copy(alpha = 0.85f), style = Stroke(width = 2.5f))
                 }
 
+                // ---- Labels: the beacon keeps its space clear, then cities in tier order ----
+                placedLabels.clear()
+                if (isFixed && latitude != 0.0 && longitude != 0.0) {
+                    // No label may sit on the beacon
+                    val fix = latLngToCanvas(latitude, longitude)
+                    val r = 16.dp.toPx()
+                    placedLabels.add(Rect(fix.x - r, fix.y - r, fix.x + r, fix.y + r))
+                }
+
                 // ---- Cities (tiered) ----
                 if (showCities) {
+                    // Tier 3 is regional fill: it only earns a label once zoomed past the default view
                     val labelThreshold = when {
-                        scale >= 4f -> 3   // every city
+                        scale >= 6f -> 3
                         scale >= 1.7f -> 2
                         else -> 1
                     }
-                    for (city in WorldMapCities.majorCities) {
+                    for (city in citiesByTier) {
                         val pos = latLngToCanvas(city.lat.toDouble(), city.lon.toDouble())
                         if (pos.x in -60f..(canvasW + 60f) && pos.y in -60f..(canvasH + 60f)) {
                             val (color, radius) = when (city.tier) {
@@ -266,13 +326,24 @@ fun DotMatrixMap(
                             }
                             drawCircle(color, radius, pos)
                             if (city.tier <= labelThreshold) {
-                                val tl = textMeasurer.measure(city.displayName(isZh), labelStyle)
-                                drawText(
-                                    tl,
-                                    topLeft = Offset(pos.x + radius + 3f, pos.y - tl.size.height / 2f)
-                                )
+                                val tl = labelLayout(city.displayName(isZh))
+                                val left = pos.x + radius + 3f
+                                val top = pos.y - tl.size.height / 2f
+                                if (claimLabel(left, top, tl)) {
+                                    drawText(tl, topLeft = Offset(left, top))
+                                }
                             }
                         }
+                    }
+                }
+
+                // Degree tags only where no city name already sits
+                for (i in graticuleRects.indices) {
+                    if (placedLabels.none { it.overlaps(graticuleRects[i]) }) {
+                        drawText(
+                            graticuleLayouts[i],
+                            topLeft = Offset(graticuleRects[i].left + labelGap, graticuleRects[i].top + labelGap)
+                        )
                     }
                 }
 
@@ -293,29 +364,41 @@ fun DotMatrixMap(
                     val pos = latLngToCanvas(latitude, longitude)
 
                     // Breathing beacon — the one thing your eye lands on.
-                    val pulseR = 12f + 14f * pulse
+                    // Sized in dp: in raw px it was a ~2dp dot on dense screens.
+                    val pulseR = (12.0 + 14.0 * pulse).dp.toPx()
                     drawCircle(Accent.copy(alpha = (0.38f * (1f - pulse)).coerceAtLeast(0.06f)), pulseR, pos)
-                    drawCircle(Accent.copy(alpha = 0.22f), 15f, pos)
-                    drawCircle(Accent, 7f, pos)
-                    drawCircle(Color.White, 2.6f, pos)
+                    drawCircle(Accent.copy(alpha = 0.22f), 15.dp.toPx(), pos)
+                    drawCircle(Accent, 7.dp.toPx(), pos)
+                    drawCircle(Color.White, 2.6.dp.toPx(), pos)
 
-                    // Heading arrow when actually moving
+                    // Heading arrow when actually moving: an arrowhead whose apex points the
+                    // way you go, starting at the disc's edge and riding on the halo.
+                    // (The base sits behind the apex; anchoring it ahead of the apex — as the
+                    // old 10f/18f geometry did — turned the arrow around to face the beacon.)
                     if (hasBearing) {
                         val rad = Math.toRadians(bearing.toDouble())
-                        val tip = Offset(pos.x + 18f * sin(rad).toFloat(), pos.y - 18f * cos(rad).toFloat())
-                        val a1 = rad + Math.PI * 0.82
-                        val a2 = rad - Math.PI * 0.82
+                        val reach = 24.dp.toPx()      // centre -> apex
+                        val back = 9.dp.toPx()        // apex -> base
+                        val halfWidth = 6.dp.toPx()
+                        val forward = Offset(sin(rad).toFloat(), -cos(rad).toFloat())   // screen y grows downwards
+                        val sideways = Offset(cos(rad).toFloat(), sin(rad).toFloat())
+                        val tip = pos + forward * reach
+                        val base = tip - forward * back
                         val arrow = Path().apply {
                             moveTo(tip.x, tip.y)
-                            lineTo(tip.x - 10f * sin(a1).toFloat(), tip.y + 10f * cos(a1).toFloat())
-                            lineTo(tip.x - 10f * sin(a2).toFloat(), tip.y + 10f * cos(a2).toFloat())
+                            lineTo(base.x + sideways.x * halfWidth, base.y + sideways.y * halfWidth)
+                            lineTo(base.x - sideways.x * halfWidth, base.y - sideways.y * halfWidth)
                             close()
                         }
                         drawPath(arrow, Accent.copy(alpha = 0.95f))
                     }
                 }
-            } catch (_: Exception) {
-                // Defensive: never crash the map canvas
+            } catch (e: Exception) {
+                // Defensive: never crash the map canvas — but leave a trace instead of
+                // silently dropping every overlay, the beacon included.
+                if (drawFailureLogged.compareAndSet(false, true)) {
+                    Log.w("DotMatrixMap", "Map draw aborted, overlays missing", e)
+                }
             }
         }
     }
