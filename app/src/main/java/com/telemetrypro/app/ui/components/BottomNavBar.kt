@@ -26,6 +26,7 @@ import com.telemetrypro.app.R
 import com.telemetrypro.app.ui.theme.Accent
 import com.telemetrypro.app.ui.theme.AppSurface
 import com.telemetrypro.app.ui.theme.Caption
+import com.telemetrypro.app.ui.theme.OnAccent
 import com.telemetrypro.app.ui.theme.TextPrimary
 import com.telemetrypro.app.ui.theme.TextSecondary
 
@@ -42,7 +43,11 @@ enum class AppTab(
 }
 
 /** Material 3 bottom navigation — five tabs. The selected tab is unmistakable:
- *  amber pill + filled icon + bold bright label; unselected stays dim grey. */
+ *  solid amber pill + dark filled icon + bold bright label; unselected stays dim grey.
+ *
+ *  The pill is always opaque: NavigationBarItem (material3 1.1.2) draws it as
+ *  `indicatorColor.copy(alpha = animationProgress)`, discarding the colour's own alpha.
+ *  A tint that matches the pill therefore makes the selected icon invisible. */
 @Composable
 fun BottomNavBar(
     selectedTab: AppTab,
@@ -63,7 +68,7 @@ fun BottomNavBar(
                     Icon(
                         imageVector = if (selected) tab.activeIcon else tab.icon,
                         contentDescription = stringResource(tab.labelRes),
-                        tint = if (selected) Accent else TextSecondary
+                        tint = if (selected) OnAccent else TextSecondary
                     )
                 },
                 label = {
@@ -75,7 +80,7 @@ fun BottomNavBar(
                     )
                 },
                 colors = NavigationBarItemDefaults.colors(
-                    indicatorColor = Accent.copy(alpha = 0.28f)
+                    indicatorColor = Accent
                 )
             )
         }
